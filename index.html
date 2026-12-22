@@ -1,0 +1,2456 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>球団オーナー - 放置野球経営</title>
+<style>
+:root{--bg:#101827;--panel:#19263a;--panel2:#22334d;--line:#30445f;--text:#edf4ff;--muted:#a9bad0;--gold:#f5c451;--green:#62d49a;--blue:#75b7ff;--red:#ff8585}
+*{box-sizing:border-box}body{margin:0;background:#071329 url("night_stadium_background.png") center center / cover no-repeat fixed;color:var(--text);font-family:system-ui,-apple-system,"Yu Gothic UI",sans-serif;position:relative;isolation:isolate}
+body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(5,13,30,.16),rgba(5,13,30,.30) 48%,rgba(3,12,22,.10));transition:background .5s}
+body[data-stadium-tier="2"]:before{background:linear-gradient(180deg,rgba(5,13,30,.12),rgba(5,13,30,.25) 48%,rgba(3,12,22,.08))}
+body[data-stadium-tier="3"]:before{background:linear-gradient(180deg,rgba(5,13,30,.08),rgba(5,13,30,.21) 48%,rgba(3,12,22,.06))}
+body[data-stadium-tier="4"]:before,body[data-stadium-tier="5"]:before,body[data-stadium-tier="6"]:before{background:linear-gradient(180deg,rgba(5,13,30,.04),rgba(5,13,30,.17) 48%,rgba(3,12,22,.03))}
+.wrap{max-width:1120px;margin:auto;padding:20px;position:relative;z-index:1}.top{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px}
+h1{font-size:clamp(24px,4vw,36px);margin:0}.sub{color:var(--muted);font-size:13px}.money{font-size:clamp(22px,4vw,32px);font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}.stat,.panel{background:linear-gradient(145deg,var(--panel),#152235);border:1px solid var(--line);border-radius:16px;padding:15px;box-shadow:0 8px 24px #0002}
+.stat small{display:block;color:var(--muted);font-size:12px}.stat strong{font-size:20px;display:block;margin-top:4px}
+.stadium{height:180px;border-radius:14px;overflow:hidden;position:relative;background:linear-gradient(#162c48 0 38%,#3b7a62 38% 60%,#b77c43 60%);border:1px solid #55708e;margin-bottom:10px;transition:background .5s,border .5s,box-shadow .5s}
+.stadium.stadium-2{background:linear-gradient(#263e65 0 36%,#43866d 36% 60%,#b9824d 60%);border-color:#8aa6c8}.stadium.stadium-3{background:linear-gradient(#263d68 0 34%,#4c9874 34% 60%,#c18a50 60%);border:3px solid #b6c9df;box-shadow:0 0 18px #8dbdff55}.stadium.stadium-4{background:linear-gradient(#182e55 0 30%,#4b9a75 30% 60%,#c99a5c 60%);border:4px solid #e1c77e;box-shadow:0 0 24px #f5d98b66}.stadium.stadium-5{background:linear-gradient(#101e3d 0 28%,#58a77c 28% 60%,#d4a96d 60%);border:5px solid #f3d889;box-shadow:0 0 32px #fff0a088,inset 0 0 28px #fff5}.stadium.stadium-6{background:linear-gradient(#101a38 0 25%,#65b98a 25% 60%,#e0b979 60%);border:6px solid #d8e8ff;box-shadow:0 0 38px #9acbffbb,inset 0 0 34px #fff8}.stadium:before{content:"";position:absolute;width:280px;height:210px;border:3px solid #e8d5a2;border-radius:50%;left:50%;top:70px;transform:translateX(-50%);background:linear-gradient(135deg,#b77c43,#d8a66b)}
+.stadium:after{content:"";position:absolute;left:50%;top:112px;width:105px;height:105px;border:2px solid #fff9;transform:translateX(-50%) rotate(45deg);background:#4c9369}
+.lights{position:absolute;inset:0;background:radial-gradient(circle at 12% 15%,#fff8,transparent 15%),radial-gradient(circle at 88% 15%,#fff8,transparent 15%);z-index:1}
+.stadium-label{position:absolute;z-index:2;top:12px;left:14px;font-weight:800;text-shadow:0 2px 8px #000}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 16px}.tab,button{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--panel2);color:var(--text);font-weight:700;cursor:pointer}.tab.active{background:#315783;border-color:#6ca8e5}.tab:hover,button:hover{filter:brightness(1.15)}button.primary{background:#286b50;border-color:#4da77e}button.gold{background:#775b1d;border-color:#b68b2f}button.danger{background:#672f3c;border-color:#9b4c5c}button:disabled{opacity:.45;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:14px}.panel h2{margin:0 0 12px;font-size:19px}.muted{color:var(--muted)}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.big{font-size:24px;font-weight:800}.pill{font-size:11px;padding:3px 8px;border-radius:999px;background:#30445f;color:#dbeaff;white-space:nowrap}.player{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--line);border-radius:12px;background:#17253a;margin:8px 0}.avatar{width:54px;height:64px;border-radius:10px;display:grid;place-items:center;background:#2b4362;overflow:hidden;flex-shrink:0;border:1px solid #6683a5}.avatar svg{width:100%;height:100%;display:block}.gacha-portrait{width:54px;height:64px;border-radius:9px;overflow:hidden;border:1px solid #6886a8;display:inline-block;vertical-align:middle}.gacha-portrait svg{width:100%;height:100%;display:block}.player-info{flex:1;min-width:0}.player-name{font-weight:800}.player-meta{font-size:12px;color:var(--muted)}.rarity-EX{color:#fff;text-shadow:0 0 8px #69e9ff,0 0 16px #9d6bff;font-weight:900}.rarity-LR{color:#8ff7ff;text-shadow:0 0 8px #3de8ff}.rarity-UR{color:#ffcf68}.rarity-SSR{color:#e9a6ff}.rarity-SR{color:#7fc2ff}.rarity-R{color:#70dfb0}.rarity-N{color:#c5d0df}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.card{background:#17253a;border:1px solid var(--line);border-radius:12px;padding:12px}.card .emoji{font-size:30px}.card h3{margin:5px 0;font-size:15px}.card p{margin:3px 0;color:var(--muted);font-size:12px}
+.notice{padding:10px 12px;border-radius:10px;background:#243a54;color:#cfe2fa;font-size:13px;margin:10px 0}.log{max-height:180px;overflow:auto;font-size:12px;color:var(--muted);line-height:1.7}.bar{height:9px;background:#31445d;border-radius:99px;overflow:hidden}.bar span{display:block;height:100%;background:linear-gradient(90deg,#55bd91,#a6e78a)}
+.hidden{display:none!important}.footer{color:var(--muted);font-size:11px;text-align:center;margin:18px}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.cards{grid-template-columns:1fr 1fr}.wrap{padding:12px}}
+@media(max-width:420px){.cards{grid-template-columns:1fr}.stat strong{font-size:17px}}
+
+.gacha-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.gacha-actions button{width:100%;min-height:42px}
+.gacha-stage{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:18px;background:radial-gradient(circle,#253e63ee,#080d18f5 70%);backdrop-filter:blur(7px)}
+.gacha-stage.show{display:flex}
+.gacha-machine{width:min(650px,100%);max-height:90vh;overflow:auto;text-align:center;padding:24px 18px;border:2px solid #f5c451;border-radius:22px;background:linear-gradient(160deg,#182944,#0d1525);box-shadow:0 0 25px #f5c45155,0 0 90px #5b8dff44;position:relative}
+.gacha-machine:before{content:"";position:absolute;inset:7px;border:1px solid #f5c45166;border-radius:15px;pointer-events:none}
+.gacha-kicker{color:#f5c451;font-weight:900;letter-spacing:.18em}
+.gacha-title{font-size:clamp(24px,6vw,42px);font-weight:1000;margin:8px 0;text-shadow:0 0 18px #f5c451}
+.gacha-orb{font-size:76px;line-height:1.25;filter:drop-shadow(0 0 18px #8ac8ff);animation:orbPulse .7s infinite alternate}
+.gacha-machine.rare .gacha-orb{filter:drop-shadow(0 0 25px #ffce4a);animation:rarePulse .35s infinite alternate}
+.gacha-machine.ur{border-color:#ffdb70;box-shadow:0 0 35px #ffcf4d,0 0 130px #d94dff77}
+.gacha-machine.ur .gacha-title{color:#ffe28b;text-shadow:0 0 10px #fff,0 0 30px #ffb300}
+.gacha-sub{color:#c4d6ed;min-height:24px}
+.gacha-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;text-align:left;margin:16px 0}
+.gacha-result-card{border:1px solid #526985;border-radius:12px;background:#1b2b42;padding:10px;animation:cardPop .35s both}
+.gacha-result-card .name{font-weight:900}.gacha-result-card .detail{font-size:11px;color:#b7c8dd}
+.gacha-result-card.EX{border:2px solid #8beaff;box-shadow:0 0 20px #55eaffaa;background:linear-gradient(145deg,#123b55,#30204f)}
+.gacha-result-card.LR{border:2px solid #7cf4ff;box-shadow:0 0 18px #39eaff88;background:linear-gradient(145deg,#163e58,#28204d)}
+.gacha-result-card.UR{border-color:#ffd76b;box-shadow:0 0 15px #ffd76b55}
+.gacha-result-card.SSR{border-color:#dca4ff}.gacha-result-card.SR{border-color:#76bfff}
+.gacha-stage button{position:relative;z-index:2;min-width:130px}
+.gacha-stage{background:radial-gradient(circle at 50% 45%,#51318eee 0,#17142df5 45%,#050711fa 100%)}
+.gacha-machine{overflow-x:hidden;border:3px solid #ffd86b;background:radial-gradient(ellipse at 50% 0%,#5a276f 0,#1b1640 45%,#0a1125 100%);box-shadow:0 0 18px #ffcf4d,0 0 55px #ff3da655,0 0 120px #45aaff44}
+.gacha-machine:before{border:2px solid #ffdf7c;box-shadow:inset 0 0 25px #ffcf4d55}
+.gacha-lamps{display:flex;justify-content:space-around;gap:7px;margin:0 auto 12px;max-width:420px}
+.gacha-lamps i{width:13px;height:13px;border-radius:50%;background:#ffdb4a;box-shadow:0 0 8px #ffdc4a,0 0 18px #ffb000;animation:lampBlink .42s infinite alternate}
+.gacha-lamps i:nth-child(2n){animation-delay:.2s;background:#ff4a8d;box-shadow:0 0 10px #ff4a8d}
+.gacha-burst{display:inline-block;color:#fff3a6;font-weight:1000;font-size:clamp(20px,5vw,34px);letter-spacing:.12em;text-shadow:0 0 7px #fff,0 0 20px #ff8c00,0 0 35px #ff2d8d;opacity:0;transform:scale(.4) rotate(-8deg)}
+.gacha-machine.show-burst .gacha-burst{animation:burstIn .65s both}
+.gacha-orb-wrap{position:relative;width:150px;height:150px;margin:5px auto 10px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#ffdc58,#ff4e9a,#65d9ff,#b17aff,#ffdc58);box-shadow:0 0 25px #ffdc58,0 0 55px #ff4e9a77;animation:ringSpin 2s linear infinite}
+.gacha-orb-wrap:before{content:"";position:absolute;inset:8px;border-radius:50%;background:radial-gradient(circle,#fff8d9,#ffb33e 38%,#7424a0 75%);box-shadow:inset 0 0 20px #fff}
+.gacha-orb{position:relative;z-index:1;width:100%;font-size:76px;line-height:1.25}
+.gacha-machine.rare .gacha-orb-wrap{background:conic-gradient(#fff,#ffe34d,#ff7ad9,#fff);box-shadow:0 0 35px #ffe34d,0 0 75px #ff4fa8}
+.gacha-machine.lr{border-color:#7cf4ff;box-shadow:0 0 45px #55efff,0 0 150px #4a5dff}.gacha-machine.lr .gacha-title{color:#a7fbff;text-shadow:0 0 12px #fff,0 0 32px #32eaff}
+.gacha-machine.ur{animation:machineShake .18s infinite;border-color:#fff09a}
+.gacha-machine.ur .gacha-orb-wrap{background:conic-gradient(red,orange,yellow,lime,cyan,blue,violet,red);box-shadow:0 0 40px #fff,0 0 100px #ff3de8}
+.gacha-machine.ur .gacha-burst{color:#fff;text-shadow:0 0 8px #fff,0 0 25px #ffdb32,0 0 45px #ff32c8}
+.gacha-push{display:block;margin:8px auto;padding:12px 30px;border:3px solid #fff2a8;border-radius:30px;background:linear-gradient(#fff6a5,#ff9c19);color:#7c1600;font-size:22px;font-weight:1000;letter-spacing:.12em;box-shadow:0 0 18px #ffbd35,0 0 35px #ff8c00;opacity:1;transform:scale(1);cursor:pointer;pointer-events:auto;touch-action:manipulation;user-select:none}.gacha-push:active{transform:scale(.88);filter:brightness(1.25)}.gacha-push:focus-visible{outline:4px solid white;outline-offset:4px}
+.gacha-machine.push-now .gacha-push{animation:pushPulse .42s infinite alternate}
+.gacha-machine.rare .gacha-title{color:#ffe58a;text-shadow:0 0 12px #fff,0 0 35px #ffb000}
+.gacha-machine.ur .gacha-title{font-size:clamp(32px,7vw,52px);color:#fff;text-shadow:0 0 10px #fff,0 0 30px #ffcf37,0 0 55px #ff2dd1}
+.gacha-result-card.UR{animation:cardPop .5s both,urCardGlow 1s infinite alternate;border-width:2px}
+@keyframes lampBlink{from{opacity:.35;transform:scale(.8)}to{opacity:1;transform:scale(1.25)}}
+@keyframes burstIn{0%{opacity:0;transform:scale(.2) rotate(-15deg)}65%{opacity:1;transform:scale(1.25) rotate(4deg)}100%{opacity:1;transform:scale(1)}}
+@keyframes ringSpin{to{transform:rotate(360deg)}}
+@keyframes pushPulse{from{opacity:.65;transform:scale(.95)}to{opacity:1;transform:scale(1.12)}}
+@keyframes machineShake{0%{transform:translate(0,0)}25%{transform:translate(2px,-2px)}50%{transform:translate(-2px,2px)}75%{transform:translate(2px,2px)}100%{transform:translate(-2px,-2px)}}
+@keyframes tapShake{0%{transform:translateX(0)}25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}100%{transform:translateX(0)}}.gacha-machine.tap-shake{animation:tapShake .16s}
+@keyframes urCardGlow{from{box-shadow:0 0 8px #ffd76b55}to{box-shadow:0 0 25px #fff,0 0 40px #ff43d8}}
+@media(prefers-reduced-motion:reduce){.gacha-lamps i,.gacha-orb-wrap,.gacha-machine.ur,.gacha-machine.push-now .gacha-push{animation:none}}
+
+.position-line{font-size:11px;color:#a9c9eb;margin-top:3px}
+@keyframes orbPulse{from{transform:scale(.92) rotate(-4deg)}to{transform:scale(1.08) rotate(4deg)}}
+@keyframes rarePulse{from{transform:scale(.9);opacity:.75}to{transform:scale(1.18);opacity:1}}
+@keyframes cardPop{from{opacity:0;transform:translateY(14px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:480px){.gacha-results{grid-template-columns:1fr}.gacha-actions{grid-template-columns:1fr}}
+
+
+
+.season-standings{display:grid;gap:5px;margin:10px 0}
+.season-row{display:grid;grid-template-columns:28px 1fr auto;gap:8px;padding:7px 9px;border-radius:7px;background:#17253a;font-size:12px}
+.season-row.mine{background:#174d3a;border:1px solid #62d49a;font-weight:900}
+.season-row .record{color:#a9bfd8}
+.season-panel .bar{margin:8px 0}
+.gacha-skip{display:block;margin:10px auto;padding:9px 22px;border:1px solid #fff;border-radius:24px;background:linear-gradient(135deg,#fff,#d6e8ff);color:#17253a;font-weight:1000;cursor:pointer;position:relative;z-index:30;pointer-events:auto}
+.match-result-top{margin-top:5px;font-size:12px;font-weight:800;color:#f5c451;max-width:260px}
+.match-result-top.win{color:#62d49a}.match-result-top.lose{color:#ff8585}
+.lineup-slot{display:grid;grid-template-columns:90px minmax(0,1fr) 52px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.lineup-slot select{width:100%;min-width:0;padding:8px;background:#17253a;color:white;border:1px solid #405878;border-radius:8px}
+.aptitude-badge{font-size:12px;font-weight:900;text-align:center}
+.match-score{font-size:30px;font-weight:1000;text-align:center;color:var(--gold);margin:8px}
+.scoreboard-top{margin-top:8px;margin-left:auto;width:min(620px,calc(100vw - 36px));padding:8px;border:2px solid #b8f0d3;border-radius:4px;background:linear-gradient(145deg,#08794e,#005b3b);color:#f2fff8;text-align:left;box-shadow:0 0 0 3px #064a35,0 5px 18px #0008}
+.scoreboard-caption{font-size:10px;letter-spacing:2px;color:#d4ffe9;font-weight:1000;text-align:center;margin-bottom:5px}
+.scoreboard-scroll{width:100%;overflow-x:auto}
+.inning-board{width:100%;border-collapse:collapse;table-layout:fixed;font-size:10px;color:#f5fff9;font-variant-numeric:tabular-nums}
+.inning-board th,.inning-board td{border:1px solid #d8f6e6;text-align:center;padding:5px 1px;height:25px}
+.inning-board thead th{background:#075c3d;font-weight:1000}
+.inning-board tbody th{width:43px;background:#075c3d;font-size:9px}
+.inning-board td{background:#08734b;font-weight:800}
+.inning-board .score-total{background:#064b35;color:#ffe58a;font-size:12px}
+.scoreboard-foot{font-size:9px;color:#d5ffea;text-align:center;margin-top:5px}
+.sound-toggle{display:block;margin:6px auto 0;padding:4px 12px;border:1px solid #b8f0d3;border-radius:20px;background:#064b35;color:#eafff4;font-size:11px;font-weight:900;cursor:pointer}
+.sound-toggle.on{background:#ffe08a;color:#533500;border-color:#fff1b8;box-shadow:0 0 12px #ffe08a88}
+@media(min-width:700px){.scoreboard-top{width:min(650px,calc(100vw - 300px))}}
+@media(max-width:480px){.scoreboard-top{width:100%;max-width:calc(100vw - 36px)}.inning-board{font-size:9px}.inning-board th,.inning-board td{padding:4px 0;height:22px}}
+.lineup-slot.apt-main{background:#153b32;border-left:4px solid #50d6a0;padding-left:7px;border-radius:7px}
+.lineup-slot.apt-sub{background:#172f4b;border-left:4px solid #65b7ff;padding-left:7px;border-radius:7px}
+.lineup-slot.apt-limited{background:#49351b;border-left:4px solid #ffbd58;padding-left:7px;border-radius:7px}
+.lineup-slot.apt-none{background:#48232a;border-left:4px solid #ff6f79;padding-left:7px;border-radius:7px}
+.aptitude-badge.apt-main{color:#67e2b0}.aptitude-badge.apt-sub{color:#79c5ff}
+.aptitude-badge.apt-limited{color:#ffc46d}.aptitude-badge.apt-none{color:#ff858d}
+@media(max-width:480px){.scoreboard-top{width:160px}.scoreboard-teams b{font-size:15px}}
+
+@media(max-width:480px){.lineup-slot{grid-template-columns:72px minmax(0,1fr) 38px;gap:5px}.match-result-top{max-width:180px}}
+
+
+.lineup-player-preview{display:flex;align-items:center;gap:7px;min-width:0;margin:5px 0}
+.lineup-face{display:inline-flex;width:34px;height:34px;flex:0 0 34px;border-radius:50%;overflow:hidden;border:1px solid #60758f;background:#20344d;align-items:center;justify-content:center}
+.lineup-face svg{width:100%;height:100%;display:block}
+.lineup-player-name{font-weight:800;font-size:13px;min-width:0;overflow-wrap:anywhere}
+.lineup-player-name small{font-size:10px;opacity:.85;margin-left:3px}
+.empty-face{font-size:18px}
+
+/* Stadium atmosphere fills the former navy page background */
+body{background:
+ radial-gradient(ellipse at 50% -12%,#637b9b 0,#293f60 22%,#101d35 52%,#0b1426 100%),
+ linear-gradient(#0d1b32,#0d1b32);background-attachment:fixed}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+ background:
+ radial-gradient(ellipse at 50% 108%,#b8894f 0 10%,#4c936b 10.5% 20%,transparent 20.5%),
+ linear-gradient(180deg,transparent 0 57%,#142b43 57% 65%,#1a3854 65% 72%,transparent 72%),
+ repeating-linear-gradient(90deg,transparent 0 42px,#ffffff08 43px 45px,transparent 46px 88px);
+ opacity:.95}
+.stadium{height:110px;background:linear-gradient(180deg,#223d5d 0%,#162c48 65%,#315b4c 66%,#4b9369 100%);border:0;border-radius:14px 14px 6px 6px;box-shadow:inset 0 0 35px #0008,0 8px 30px #0005}
+.stadium:before{width:min(900px,95%);height:155px;top:35px;border-radius:50% 50% 0 0;border:3px solid #8fa9c5;background:repeating-linear-gradient(90deg,#243e5d 0 20px,#2e4b6b 21px 40px)}
+.stadium:after{top:75px;width:72px;height:72px;border-color:#f4e3bc;background:#4c9369}
+.stadium-label{top:9px}
+.wrap{position:relative;z-index:1}.lineup-slot{grid-template-columns:70px minmax(0,1fr);align-items:center}
+.lineup-slot select{grid-column:1/-1}
+body:before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 50% 105%,#b87945 0 8%,#4d9569 9% 19%,transparent 20%),linear-gradient(180deg,#0b1730 0 12%,#1d3457 12% 34%,#304b70 34% 43%,#14243b 43% 100%);transition:filter .5s,background .5s}
+body[data-stadium-tier="2"]:before{filter:brightness(1.08) saturate(1.1)}body[data-stadium-tier="3"]:before{filter:brightness(1.18) saturate(1.25)}body[data-stadium-tier="4"]:before{filter:brightness(1.25) saturate(1.35);background:radial-gradient(ellipse at 50% 105%,#d09a5a 0 8%,#61b17d 9% 19%,transparent 20%),linear-gradient(180deg,#070e25 0 10%,#233d68 10% 35%,#49658a 35% 43%,#14243b 43% 100%)}body[data-stadium-tier="5"]:before{filter:brightness(1.35) saturate(1.5)}body[data-stadium-tier="6"]:before{filter:brightness(1.5) saturate(1.65);background:radial-gradient(ellipse at 50% 105%,#e0b76b 0 8%,#7bd69a 9% 19%,transparent 20%),linear-gradient(180deg,#050b20 0 9%,#314f83 9% 35%,#6a8db5 35% 43%,#14243b 43% 100%)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;z-index:200;background:#203955;border:1px solid #79b9ee;color:#fff;padding:12px 18px;border-radius:12px;box-shadow:0 8px 30px #0008;transition:.22s;pointer-events:none;max-width:min(90vw,560px);text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}
+.confirm-backdrop{position:fixed;inset:0;background:#000a;z-index:210;display:grid;place-items:center;padding:18px}.confirm-box{background:#1b2b42;border:1px solid #7897bc;border-radius:16px;padding:20px;max-width:440px;width:100%;box-shadow:0 15px 50px #0009}.confirm-box p{white-space:pre-wrap;line-height:1.6}.confirm-actions{display:flex;gap:10px;justify-content:flex-end}
+.star-rank{font-size:14px;letter-spacing:1px;white-space:nowrap}.star-yellow{color:#ffe15a;text-shadow:0 0 5px #ffdb48}.star-red{color:#ff6969;text-shadow:0 0 5px #ff4747}.star-blue{color:#69bfff;text-shadow:0 0 5px #38aaff}.star-green{color:#69e69b;text-shadow:0 0 5px #39d87b}.star-rainbow{background:linear-gradient(90deg,#ff5d5d,#ffbd4a,#f5ef55,#62e58c,#55baff,#c17aff);background-clip:text;color:transparent;filter:drop-shadow(0 0 3px #fff8)}
+.bench-row{display:flex;align-items:center;gap:8px;padding:7px;border-bottom:1px solid var(--line)}.bench-row label{flex:1}
+
+/* ミッションをコンパクトなカード一覧に */
+#missionList{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;margin-top:10px}
+.mission-card{position:relative;min-width:0;padding:9px 10px;border:1px solid #30445f;border-radius:10px;background:rgba(8,20,38,.72);overflow:hidden}
+.mission-card .row{gap:8px;align-items:flex-start;margin-bottom:4px}
+.mission-card .mission-title{font-size:13px;line-height:1.35}
+.mission-card .mission-value{font-size:11px;white-space:nowrap;color:#c9d8ed}
+.mission-card .mission-desc{font-size:11px;color:#9fb2ca;line-height:1.35;min-height:28px}
+.mission-card .bar{height:5px;margin:6px 0}
+.mission-card button{padding:6px 9px;font-size:11px;margin-top:2px}
+.mission-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.mission-head strong{font-size:12px;color:#c8d8ed}
+
+/* ミッション一覧：達成済みは次段階に置き換わるコンパクトな横長リスト */
+#missionList{display:grid;grid-template-columns:1fr;gap:5px;margin-top:8px}
+.mission-card{display:grid;grid-template-columns:minmax(130px,1fr) minmax(150px,1.5fr) minmax(110px,.8fr);grid-template-rows:auto auto;column-gap:12px;align-items:center;padding:7px 10px;border-radius:8px}
+.mission-card .mission-top{display:flex;align-items:center;justify-content:space-between;gap:8px;grid-column:1;grid-row:1}
+.mission-card .mission-title{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mission-card .mission-value{font-size:11px;white-space:nowrap}
+.mission-card .mission-desc{grid-column:2;grid-row:1 / span 2;min-height:0;font-size:11px}
+.mission-card .bar{grid-column:1;grid-row:2;height:4px;margin:4px 0 0}
+.mission-card .mission-action{grid-column:3;grid-row:1 / span 2;text-align:right}
+.mission-card button{padding:5px 8px;font-size:10px;margin:0}
+.mission-card.mission-done{border-color:#b58a35;background:rgba(74,51,12,.3)}
+@media(max-width:650px){.mission-card{grid-template-columns:1fr auto;grid-template-rows:auto auto auto;gap:3px 8px}.mission-card .mission-desc{grid-column:1 / -1;grid-row:2}.mission-card .bar{grid-column:1;grid-row:3}.mission-card .mission-action{grid-column:2;grid-row:1 / span 3}}
+
+
+/* FINAL NIGHT STADIUM BACKGROUND OVERRIDE
+   Keep the photographic stadium visible; disable older CSS stadium mockups. */
+html,body{min-height:100%;background-color:#071329!important}
+body{
+  background-image:url("night_stadium_background.png")!important;
+  background-position:center center!important;
+  background-size:cover!important;
+  background-repeat:no-repeat!important;
+  background-attachment:fixed!important;
+}
+body:before{
+  content:""!important;
+  position:fixed!important;inset:0!important;
+  z-index:0!important;pointer-events:none!important;
+  background:linear-gradient(180deg,rgba(3,10,25,.12),rgba(3,10,25,.20) 48%,rgba(3,10,25,.10))!important;
+  opacity:1!important;filter:none!important;
+}
+body[data-stadium-tier="2"]:before{background:linear-gradient(180deg,rgba(3,10,25,.10),rgba(3,10,25,.17) 48%,rgba(3,10,25,.08))!important}
+body[data-stadium-tier="3"]:before{background:linear-gradient(180deg,rgba(3,10,25,.08),rgba(3,10,25,.14) 48%,rgba(3,10,25,.06))!important}
+body[data-stadium-tier="4"]:before,body[data-stadium-tier="5"]:before,body[data-stadium-tier="6"]:before{background:linear-gradient(180deg,rgba(3,10,25,.04),rgba(3,10,25,.10) 48%,rgba(3,10,25,.03))!important}
+.wrap{position:relative;z-index:1!important}
+
+
+/* Top-down baseball diamond lineup editor */
+.field-board{position:relative;width:min(100%,560px);height:470px;margin:14px auto 18px;overflow:hidden;border-radius:18px;background:#0d673d;border:3px solid #b8794c;box-shadow:inset 0 0 28px #063b27,0 8px 22px #0005}
+.field-grass{position:absolute;inset:0;background:repeating-linear-gradient(90deg,#168747 0 34px,#1b914c 34px 68px);clip-path:polygon(50% 100%,3% 37%,12% 18%,28% 4%,50% 0,72% 4%,88% 18%,97% 37%)}
+.field-dirt{position:absolute;width:52%;height:52%;left:24%;top:29%;background:#c77e51;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.field-board:before{content:"";position:absolute;left:50%;top:48%;width:42%;height:42%;transform:translate(-50%,-50%) rotate(45deg);border:3px solid #f5f0df;z-index:1}
+.field-board:after{content:"";position:absolute;left:50%;top:57%;width:16px;height:16px;background:#c77e51;border:2px solid #fff;transform:translate(-50%,-50%) rotate(45deg);z-index:2}
+.field-positions{position:absolute;inset:0;z-index:3}
+.field-position{position:absolute;transform:translate(-50%,-50%);width:30%;max-width:150px;min-width:104px;padding:5px 6px;border:1px solid #d8e8ff;border-radius:9px;background:rgba(12,29,48,.94);box-shadow:0 2px 8px #0008;text-align:center}
+.field-position strong{display:block;font-size:11px;color:#ffe29a;margin-bottom:2px}
+.field-position select{width:100%;min-width:0;padding:4px 2px;font-size:10px;background:#17253a;color:#fff;border:1px solid #526b89;border-radius:5px}
+.field-position .aptitude-badge{display:block;font-size:10px;margin-top:2px}
+.field-position.apt-main{border-color:#50d6a0}.field-position.apt-sub{border-color:#65b7ff}.field-position.apt-limited{border-color:#ffbd58}.field-position.apt-none{border-color:#ff6f79}
+.bench-row{display:grid;grid-template-columns:28px 1fr;gap:8px;align-items:center;padding:7px 9px;margin:5px 0;background:#20334d;border:1px solid #3b526e;border-radius:8px}
+.bench-row select{width:100%;padding:7px;background:#17253a;color:#fff;border:1px solid #405878;border-radius:7px}
+.bench-rank{color:#f5c451;font-weight:900;text-align:center}
+@media(max-width:480px){.field-board{height:390px}.field-position{min-width:88px;width:31%;padding:4px}.field-position select{font-size:9px}}
+
+
+.field-position{width:32%;max-width:156px;min-width:110px;padding:4px 5px}
+.field-face{width:38px;height:42px;margin:2px auto 4px;border-radius:50% 50% 38% 38%;overflow:hidden;border:2px solid #f4d58a;box-shadow:0 2px 7px #0009;background:#263a52}
+.field-face svg{width:100%;height:100%;display:block}
+.field-face.empty-face{display:grid;place-items:center;color:#fff;font-size:19px;border-style:dashed}
+.roster-actions{display:flex;flex-direction:column;gap:5px;align-items:flex-end;min-width:116px}
+.roster-actions button{padding:5px 8px;font-size:11px}
+.player.team-member{border:1px solid #59c995;background:#173d36}
+.roster-sortbar{display:flex;gap:8px;flex-wrap:wrap}
+.season-panel{margin-top:18px}
+.season-standings{grid-template-columns:1fr 1fr;gap:8px}
+.season-row{grid-template-columns:36px minmax(0,1fr) auto;padding:10px 12px;font-size:13px}
+.season-row.mine{outline:2px solid #62d49a}
+@media(max-width:560px){.season-standings{grid-template-columns:1fr}.field-position{min-width:88px;width:32%}.field-face{width:30px;height:34px}}
+
+
+.rarity-TR{color:#fff4a8!important;font-weight:1000;
+ text-shadow:0 0 2px #fff8b0,0 0 6px #ffd700,0 0 13px #ffae00,0 0 24px #ff8c00;
+ background:linear-gradient(100deg,#7a4b00,#ffdf55 22%,#fff7b0 38%,#d99500 55%,#fff0a0 72%,#8c5200);
+ -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+ filter:drop-shadow(0 0 5px #ffc400)}
+.player:has(.rarity-TR),.team-member-chip:has(.rarity-TR){border:2px solid #e9b82c;box-shadow:0 0 9px #ffc40099,inset 0 0 16px #a96c2033}
+
+.field-board{width:min(100%,720px);height:590px;margin:18px auto 24px}
+.field-position{width:27%;max-width:178px;min-width:122px;padding:7px}
+.field-position strong{font-size:12px}
+.field-position select{font-size:11px;padding:6px 3px}
+.field-face{width:46px;height:50px}
+.bench-row{display:grid;grid-template-columns:28px 54px minmax(0,1fr);gap:8px;align-items:center;margin:7px 0;padding:7px;background:#17253a;border:1px solid #344b68;border-radius:9px}
+.bench-face{width:48px;height:50px;border-radius:9px;overflow:hidden;border:2px solid #6b91b9;background:#263a52}
+.bench-face svg{width:100%;height:100%;display:block}
+.team-member-roster{display:grid;grid-template-columns:repeat(auto-fill,minmax(115px,1fr));gap:7px;margin:10px 0}
+.team-member-chip{display:flex;align-items:center;gap:7px;padding:6px;background:#173d36;border:1px solid #4cae83;border-radius:9px;min-width:0}
+.team-member-chip .mini-face{width:34px;height:40px;flex:none;border-radius:6px;overflow:hidden}
+.team-member-chip .mini-face svg{width:100%;height:100%}
+.team-member-chip .mini-info{font-size:10px;min-width:0;overflow:hidden}
+.team-member-chip .mini-info b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gacha-cards{display:grid;grid-template-columns:1fr;gap:10px;align-items:stretch}
+.gacha-card{min-width:0;padding:10px 12px!important;text-align:left;display:grid;grid-template-columns:82px minmax(0,1fr);grid-template-rows:auto auto auto;column-gap:12px;align-items:center}
+.gacha-thumb{height:82px;width:82px;border-radius:9px;display:grid;place-items:center;font-size:42px;margin:0;grid-row:1 / span 3;border:1px solid #58769a;background:radial-gradient(circle at 50% 20%,#45678a,#17253a 70%)}
+.gacha-card h3{font-size:15px;margin:2px 0}
+.gacha-card p{font-size:11px;line-height:1.35;margin:2px 0}
+.gacha-card .gacha-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;grid-column:2}
+.gacha-card button{padding:7px 4px;font-size:11px}
+@media(max-width:650px){.gacha-cards{grid-template-columns:1fr}.gacha-card{grid-template-columns:64px minmax(0,1fr);column-gap:9px}.gacha-thumb{width:64px;height:68px;font-size:34px}.field-board{height:520px}.field-position{min-width:95px;width:30%;padding:4px}.field-face{width:36px;height:40px}}
+
+
+/* Team members are the parent group; starters and bench are tagged within it. */
+.gacha-layout{grid-template-columns:1fr!important}
+.gacha-main{width:100%;max-width:none}
+.gacha-main .gacha-cards{gap:14px}
+.gacha-card{min-height:116px;padding:14px 16px!important}
+.gacha-thumb{height:94px;width:94px;font-size:48px}
+.premium-card{border:2px solid #f4c542!important;background:
+ radial-gradient(ellipse at 12% 50%,#9b6a13 0%,transparent 42%),
+ linear-gradient(115deg,#6a430b 0%,#d59a1b 15%,#3a2b13 42%,#8c6419 70%,#2b2111 100%)!important;
+ box-shadow:0 0 18px #e5ae2e77,inset 0 0 24px #ffe18a22}
+.premium-card h3{color:#ffe58a;text-shadow:0 0 8px #ffca38}
+.premium-card p{color:#fff0bd}
+.premium-thumb{background:radial-gradient(circle,#ffeaa0 0%,#b77910 35%,#5a3706 76%)!important;
+ border:2px solid #ffe08a!important;box-shadow:0 0 14px #ffc83d99,inset 0 0 18px #fff2a2}
+.premium-thumb span{font-size:30px;filter:drop-shadow(0 2px 3px #4c2600)}
+.team-member-chip{position:relative;display:grid;grid-template-columns:34px minmax(0,1fr);grid-template-rows:auto auto;align-items:center}
+.team-member-chip .mini-face{grid-row:1 / span 2}
+.team-member-chip .mini-info{grid-column:2}
+.member-role{display:inline-block;font-size:9px;font-weight:900;padding:2px 5px;border-radius:5px;margin-top:3px}
+.team-member-chip.role-starter{background:linear-gradient(135deg,#594414,#2d2617);border:2px solid #f4c542;box-shadow:0 0 10px #f4c54255}
+.team-member-chip.role-bench{background:linear-gradient(135deg,#174d7c,#172d48);border:2px solid #55b8ff;box-shadow:0 0 10px #319dff44}
+.team-member-chip.role-reserve{background:linear-gradient(135deg,#174538,#173d36);border:1px solid #4cae83}
+.member-role.starter{background:#f4c542;color:#352300}
+.member-role.bench{background:#2588d2;color:#fff}
+.member-role.reserve{background:#286b50;color:#e2fff0}
+@media(max-width:650px){.gacha-thumb{width:70px;height:74px;font-size:38px}.gacha-card{min-height:100px}}
+
+
+.awakening-badge{display:inline-flex;align-items:center;gap:7px;padding:5px 9px;margin:3px 4px 3px 0;border-radius:8px;border:1px solid;font-weight:900;line-height:1.25;vertical-align:middle;box-shadow:0 2px 8px #0005}
+.awakening-badge-title{font-size:12px;letter-spacing:.3px}
+.awakening-badge-name{font-size:11px;opacity:.95}
+.awakening-progress{display:inline-flex;gap:2px;margin-left:2px}
+.awakening-progress i{display:block;width:9px;height:7px;border-radius:2px;background:#263447;border:1px solid #ffffff35}
+.awakening-progress i.filled{background:currentColor;box-shadow:0 0 5px currentColor}
+.awakening-next{font-size:11px;font-weight:800;color:#dce8f5}
+.awakening-rank-0{color:#cbd5e1;background:linear-gradient(120deg,#344256,#1b293b);border-color:#8997aa}
+.awakening-rank-1{color:#ffbd78;background:linear-gradient(120deg,#75431f,#382718);border-color:#d68b4b}
+.awakening-rank-2{color:#e5edf7;background:linear-gradient(120deg,#586a80,#26384d);border-color:#c5d3e4}
+.awakening-rank-3{color:#ffe17a;background:linear-gradient(120deg,#80601b,#403014);border-color:#ffd34f;box-shadow:0 0 10px #f4c54255}
+.awakening-rank-4{color:#ffaaa5;background:linear-gradient(120deg,#792d38,#3c1d2a);border-color:#ff7373;box-shadow:0 0 10px #ff555555}
+.awakening-rank-5{color:#e9c7ff;background:linear-gradient(120deg,#56318b,#1d3f79 55%,#762f75);border-color:#d8a5ff;box-shadow:0 0 13px #b66cff88}
+.awakening-rank-5 .awakening-progress i.filled{background:linear-gradient(90deg,#ff7bd5,#ffe77b,#78eaff);border-color:#fff;box-shadow:0 0 6px #d68cff}
+
+
+.encyclopedia-tools{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.encyclopedia-tools input,.encyclopedia-tools select{padding:10px;border:1px solid var(--line);border-radius:9px;background:#17253a;color:#fff;min-width:150px}
+.encyclopedia-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.encyclopedia-card{display:flex;gap:10px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:11px;background:#17253a;min-width:0}
+.encyclopedia-card.unowned{opacity:.62;filter:saturate(.55)}
+.encyclopedia-card .avatar{width:48px;height:58px;flex-shrink:0}
+.encyclopedia-card .player-info{min-width:0}
+.encyclopedia-card .player-name{overflow-wrap:anywhere}
+.encyclopedia-status{font-size:11px;color:var(--muted)}
+.limited-banner{border:2px solid #e8a8ff;background:radial-gradient(ellipse at 80% 0%,#6b328b 0,#241b42 55%,#17253a 100%);box-shadow:0 0 22px #b35cff44;padding:16px;border-radius:15px;margin:14px 0}
+.limited-banner h3{font-size:22px;margin:4px 0;color:#ffe0ff;text-shadow:0 0 12px #e06bff}
+.limited-featured{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.limited-chip{padding:7px 10px;border:1px solid #b77ad6;border-radius:9px;background:#271c3e;font-size:12px}
+.limited-timer{font-weight:900;color:#ffe08a;font-variant-numeric:tabular-nums}
+@media(max-width:600px){.encyclopedia-grid{grid-template-columns:1fr}.encyclopedia-tools input,.encyclopedia-tools select{flex:1;min-width:120px}}
+
+
+/* Full-screen gacha presentation */
+.gacha-stage{padding:0!important;background:radial-gradient(circle at 50% 42%,#253f70 0,#090d1c 58%,#02040b 100%)!important;overflow:hidden}
+.gacha-machine{width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important;overflow-y:auto!important;border-radius:0!important;border-width:0!important;padding:clamp(22px,5vh,64px) clamp(14px,4vw,56px)!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,1.7vh,18px);background:radial-gradient(ellipse at 50% 25%,#51266f 0,#1b1640 46%,#050b19 100%)!important;box-shadow:inset 0 0 90px #5a9cff44!important}
+.gacha-machine:before{inset:10px!important;border-radius:0!important;border-width:2px!important}
+.gacha-orb-wrap{width:clamp(130px,24vh,230px)!important;height:clamp(130px,24vh,230px)!important;flex-shrink:0}
+.gacha-orb{font-size:clamp(68px,12vh,112px)!important}
+.gacha-title{font-size:clamp(30px,6vw,68px)!important}
+.gacha-sub{font-size:clamp(15px,2.2vw,24px)!important;max-width:900px}
+.gacha-results{width:min(1100px,100%);max-height:38vh;overflow:auto;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))!important}
+.gacha-lamps{width:min(720px,90%);max-width:none}
+.gacha-lamps i{width:clamp(9px,1.5vw,17px);height:clamp(9px,1.5vw,17px)}
+.gacha-cutin{position:absolute;inset:0;z-index:12;display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;overflow:hidden;background:linear-gradient(115deg,#030611ee 0%,#14264fee 35%,#080a19f5 70%,#030611ee 100%);clip-path:polygon(0 0,100% 0,100% 100%,0 100%);pointer-events:none}
+.gacha-cutin.show{display:flex;animation:cutinFlash .95s both}
+.gacha-cutin-stripe{position:absolute;inset:-30%;background:repeating-linear-gradient(115deg,transparent 0 7%,#ffffff12 7.2% 8%,transparent 8.2% 16%);transform:translateX(-100%);animation:cutinSweep .8s ease-out both}
+.gacha-cutin-label{color:#fff;font-size:clamp(14px,2vw,24px);font-weight:1000;letter-spacing:.35em;text-shadow:0 0 18px #fff}
+.gacha-cutin-rarity{font-size:clamp(58px,14vw,150px);line-height:1;font-weight:1000;font-style:italic;color:#fff;text-shadow:0 0 12px #fff,0 0 38px #ffcf37,0 0 75px #ff2dd1;transform:skew(-10deg)}
+.gacha-cutin-name{font-size:clamp(24px,5vw,58px);font-weight:1000;color:#fff;text-shadow:0 0 18px #61dfff,0 0 42px #8a4dff;max-width:90%;overflow-wrap:anywhere}
+.gacha-cutin-copy{margin-top:12px;font-size:clamp(15px,2.5vw,28px);font-weight:900;color:#ffe9a8;letter-spacing:.15em}
+@keyframes cutinFlash{0%{opacity:0;transform:scale(1.12)}12%{opacity:1;transform:scale(1)}78%{opacity:1}100%{opacity:0}}
+@keyframes cutinSweep{to{transform:translateX(100%)}}
+@media(max-width:600px){.gacha-machine{padding:18px 10px!important}.gacha-results{grid-template-columns:1fr!important;max-height:32vh}.gacha-stage button{min-width:110px}}
+
+</style>
+</head>
+<body>
+<div id="toast" class="toast" role="status"></div><div id="confirmRoot"></div>
+<div class="wrap">
+ <div class="top">
+  <div><h1>⚾ 球団オーナー</h1><div class="sub">選手を集めて、球団を大きくしよう！</div></div>
+  <div style="text-align:right;min-width:190px">
+   <button class="danger" onclick="startFreshGame()">🆕 新しいゲームを始める</button>
+   <div class="sub" style="margin-top:6px">球団資金</div><div class="money" id="money">¥0</div>
+   <div id="matchResultTop" class="match-result-top">⚾ 試合結果：まだ試合なし</div>
+   <div class="scoreboard-top" id="scoreboardTop">
+    <div class="scoreboard-caption">⚾ LIVE SCOREBOARD</div>
+    <div class="scoreboard-scroll">
+     <table class="inning-board">
+      <thead><tr><th>TEAM</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>計</th></tr></thead>
+      <tbody>
+       <tr><th id="scoreAwayTeamName">対戦相手</th><td id="awayIn1">－</td><td id="awayIn2">－</td><td id="awayIn3">－</td><td id="awayIn4">－</td><td id="awayIn5">－</td><td id="awayIn6">－</td><td id="awayIn7">－</td><td id="awayIn8">－</td><td id="awayIn9">－</td><td class="score-total" id="scoreAwayTop">－</td></tr>
+       <tr><th id="scoreHomeTeamName">マイ球団</th><td id="homeIn1">－</td><td id="homeIn2">－</td><td id="homeIn3">－</td><td id="homeIn4">－</td><td id="homeIn5">－</td><td id="homeIn6">－</td><td id="homeIn7">－</td><td id="homeIn8">－</td><td id="homeIn9">－</td><td class="score-total" id="scoreHomeTop">－</td></tr>
+      </tbody>
+     </table>
+    </div>
+    <div class="scoreboard-foot" id="scoreboardCount">試合前</div>
+    <button class="sound-toggle" id="soundToggle" onclick="toggleGameSound()">🔇 音OFF</button>
+   </div>
+  </div>
+ </div>
+ <div class="stats">
+  <div class="stat"><small>毎秒収益</small><strong id="income">¥0</strong></div>
+  <div class="stat"><small>ファン数</small><strong id="fans">0人</strong></div>
+  <div class="stat"><small>所属選手</small><strong id="playerCount">0人</strong></div>
+  <div class="stat"><small>育成ポイント</small><strong id="dashboardDevelopmentPoints">0 pt</strong></div>
+ </div>
+ <div class="row muted" style="font-size:12px;margin:4px 0 8px"><strong id="stadiumLevel" style="color:#ffe18a">🏟️ スタジアム Lv.1</strong><strong id="stadiumLevelCopy" style="color:#ffe18a">🏟️ スタジアム Lv.1</strong><span id="nextIncome">収益は選手人気でアップ！</span></div>
+ <div class="bar"><span id="stadiumBar" style="width:0%"></span></div>
+ <div class="tabs">
+  <button class="tab active" data-tab="home">🏠 球団</button>
+  <button class="tab" data-tab="gacha">🎁 ガチャ</button>
+  <button class="tab" data-tab="roster">⚾ 選手</button>
+  <button class="tab" data-tab="encyclopedia">📖 選手名鑑</button>
+  <button class="tab" data-tab="lineup">📋 スタメン</button>
+  <button class="tab" data-tab="trade">🔄 トレード</button>
+  <button class="tab" data-tab="upgrade">🏟️ 球場強化</button>
+ </div>
+
+ <section id="home" class="grid">
+  <div class="panel team-name-panel">
+   <h2>🏟️ 球団プロフィール</h2>
+   <div class="row"><span>あなたの球団名</span><strong id="teamNameDisplay">マイ球団</strong></div>
+   <div class="row" style="margin-top:10px;gap:8px">
+    <input id="teamNameInput" type="text" maxlength="20" placeholder="球団名を入力（20文字以内）" style="flex:1;min-width:0;padding:11px;border-radius:9px;border:1px solid #526985;background:#0d1929;color:#fff">
+    <button class="gold" onclick="saveTeamName()">球団名を決定</button>
+   </div>
+   <div class="muted" style="font-size:11px;margin-top:6px">リーグ順位表・対戦スコアボード・プレーオフに反映されるよ。</div>
+  </div>
+  <div class="panel">
+   <h2>今日の球団経営</h2>
+   <p class="muted">選手の人気と球場レベルに応じて、時間ごとに収益が入るよ。</p>
+   <div class="row"><span>現在の収益</span><strong id="incomeLarge">¥0 / 秒</strong></div>
+   <div class="row" style="margin-top:10px"><span>ファン満足度</span><strong id="satisfaction">--</strong></div>
+   <div class="notice" id="offlineNotice">球団へようこそ！まずはガチャで選手を獲得しよう。</div>
+   <button class="primary" onclick="claimBonus()">🎟️ デイリーボーナスを受け取る</button>
+  </div>
+  <div class="panel">
+   <h2>球団ニュース</h2><div class="log" id="news">球団設立！未来のスター選手を集めよう。</div>
+  </div>
+  <div class="panel growth-panel">
+   <h2>🏢 球団の成長</h2>
+   <div class="row"><span>球団総合レベル</span><strong id="teamLevel">Lv.1</strong></div>
+   <div class="row"><span>育成アカデミー</span><strong id="academyLevel">Lv.1</strong></div>
+   <div class="row"><span>育成ポイント</span><strong id="developmentPoints">0 pt</strong></div>
+   <div class="row"><span>次の強化</span><strong id="academyCost">¥30,000 + 10pt</strong></div>
+   <button class="gold" id="academyButton" onclick="upgradeAcademy()">🏗️ アカデミーを強化</button>
+   <div class="notice" id="growthMessage">アカデミーを強化すると球団全体の試合力と収益が上がるよ。</div>
+  </div>
+  <div class="panel">
+   <h2>🎲 球団イベント</h2>
+   <div class="notice" id="eventMessage">次の試合後にランダムイベントが発生することがあるよ！</div>
+   <div class="row"><span>現在の作戦</span>
+    <select id="tacticSelect" onchange="changeTactic(this.value)">
+     <option value="balanced">バランス重視</option><option value="power">長打攻撃</option><option value="speed">機動力野球</option><option value="defense">守備重視</option>
+    </select>
+   </div>
+   <div class="muted" style="font-size:12px">作戦によって試合の得意・不得意が変わるよ。</div>
+  </div>
+  <div class="panel">
+   <h2>🏅 実績・称号</h2>
+   <div id="achievementList" class="notice">試合・選手獲得・球場強化で実績を解除しよう。</div>
+  </div>
+  <div class="panel">
+   <h2>📜 球団ミッション</h2>
+   <div class="mission-head"><span class="muted" style="font-size:11px">達成したら報酬を受取。クリアするたび新しい目標が自動追加！</span><strong id="missionSummary">ミッション</strong></div>
+   <div id="missionList"></div>
+  </div>
+ 
+  <div class="panel season-panel">
+   <h2>🏆 リーグ戦</h2>
+   <div class="row"><span>現在のリーグ</span><strong id="leagueName">第1リーグ</strong></div>
+   <div class="row"><span>リーグ収益倍率</span><strong id="leagueMultiplier">×1.0</strong></div>
+   <h3 style="margin:8px 0">📊 リーグ順位表（全6球団）</h3>
+   <div id="seasonStandings" class="season-standings"></div>
+   <div class="row"><span>シーズン進行</span><strong id="seasonProgress">0 / 30試合</strong></div>
+   <div class="bar"><span id="seasonBar" style="width:0%"></span></div>
+   <div class="row"><span>現在順位</span><strong id="seasonRank">－</strong></div>
+   <div class="row"><span>成績</span><strong id="seasonRecord">0勝 0敗</strong></div>
+   <div id="previousSeasonSummary" class="notice" style="display:none"></div>
+   <div id="seasonMessage" class="notice">30試合を戦ってリーグ優勝を目指そう！</div>
+   <div class="row"><span>プレーオフ</span><strong id="playoffRecord">未開放</strong></div>
+   <button class="gold" id="playoffButton" onclick="playoffGame()" disabled>🏆 プレーオフに挑戦</button>
+   <div class="muted" id="playoffMessage" style="font-size:12px">レギュラーシーズン30試合終了後に解放。</div>
+   <div class="notice" id="leagueAdvanceMessage">1位がプレーオフ進出。優勝で昇格、2・3位は残留、4位以下は降格。</div>
+   <button class="primary" id="startSeasonButton" onclick="startNextSeason()" style="display:none">▶ 次のシーズンを始める</button>
+    <button class="gold" id="recoverPromotionButton" onclick="recoverLeaguePromotion()" style="display:none">🔧 昇格処理をやり直す</button>
+   <div class="muted" id="seasonStartMessage" style="font-size:12px"></div>
+  </div>
+</section>
+
+ <section id="gacha" class="hidden">
+  <div class="grid gacha-layout">
+   <div class="panel gacha-main">
+    <h2>🎁 選手スカウトガチャ</h2>
+    <p class="muted">1,000人の選手を集めて、球団の人気と収益を伸ばそう。重複した選手は育成ポイント＋本人専用の覚醒素材に変換！素材が貯まると自動覚醒！新レアリティ「LR（レジェンドレア）」も登場！</p>
+    <div class="limited-banner" id="positionBanner" style="border-color:#78caff;background:radial-gradient(ellipse at 80% 0%,#205b87 0,#182b49 58%,#17253a 100%);box-shadow:0 0 22px #4bbaff33">
+     <div class="pill" style="display:inline-block;background:#205b87;color:#dff5ff">🔄 1時間ごとに更新</div>
+     <h3 style="color:#d9f3ff;text-shadow:0 0 12px #55bdff">⚾ ポジション限定スカウト</h3>
+     <p class="muted" style="margin:5px 0">今の時間帯は特定ポジションの選手だけが登場！毎時00分に対象ポジションが切り替わるよ。</p>
+     <div class="row" style="flex-wrap:wrap;align-items:center"><strong id="positionBannerPosition" style="font-size:20px;color:#9cddff">対象：確認中…</strong><span id="positionBannerTimer" class="limited-timer">次の更新まで --:--</span></div>
+     <p id="positionBannerCount" class="muted" style="font-size:12px;margin:7px 0">対象選手を確認中…</p>
+     <div class="row" style="flex-wrap:wrap"><span>1回 ¥25,000 / 10連 ¥250,000</span><span>対象ポジションの通常選手のみ</span></div>
+     <div class="gacha-actions"><button class="primary" id="positionPullOne" onclick="pullPosition(1)">⚾ ポジションガチャ1回</button><button class="primary" id="positionPullTen" onclick="pullPosition(10)">⚾ ポジション10連</button></div>
+    </div>
+    <div class="gacha-cards">
+     <div class="card gacha-card"><div class="gacha-thumb">🎟️</div><h3>通常スカウト</h3><p>1回 ¥5,000 / 10連 ¥50,000</p><p>N〜UR（最高UR）</p><div class="gacha-actions"><button class="primary" onclick="pull('cash',1)">1回引く</button><button class="primary" onclick="pull('cash',10)">10連</button></div></div>
+     <div class="card gacha-card" style="border-color:#b68b2f;background:linear-gradient(145deg,#3a2e1b,#17253a)"><div class="gacha-thumb">👑</div><h3>レジェンド</h3><p>1回 ¥100,000 / 10連 ¥1,000,000</p><p>N〜LR（最高LR）・高レアはかなり低確率</p><div class="gacha-actions"><button class="gold" onclick="pull('legend',1)">1回引く</button><button class="gold" onclick="pull('legend',10)">10連</button></div></div>
+     <div class="card gacha-card premium-card"><div class="gacha-thumb premium-thumb"><span>🪙</span><span>💰</span><span>🪙</span></div><h3>🪙 プレミアスカウト 🪙</h3><p>1回 コイン1枚 / 10連 10枚</p><p>TRまで排出・高レアは低確率</p><div class="premium-coin-balance">所持コイン <b id="premiumCoinCount">0</b> 枚</div><div class="gacha-actions"><button class="gold" onclick="pull('coin',1)">1回引く</button><button class="gold" onclick="pull('coin',10)">10連</button></div></div>
+     <div class="card gacha-card" style="border:2px solid #8beaff;background:linear-gradient(145deg,#123b55,#29204d)"><div class="gacha-thumb">🌌</div><h3>EX確定</h3><p>優勝報酬チケット1枚で1人</p><p id="specialGachaStatus">チケット獲得で解放</p><div class="gacha-actions"><button class="gold" id="specialGachaButton" onclick="pullSpecialGacha()" disabled>EXを引く</button></div></div>
+    </div>
+    <div class="notice">通常：N 82% / R 14% / SR 3% / SSR 0.8% / UR 0.2%（最高UR）<br>プレミア：N 35% / R 30% / SR 20% / SSR 10% / UR 4% / LR 0.9% / TR 0.1%<br>レジェンド：N 45% / R 30% / SR 15% / SSR 7% / UR 2.5% / LR 0.5%（最高LR）<br>10連は1回分×10の価格。排出率は1回引きと同じ。選手がかぶると育成ポイントに自動変換！</div>
+   </div>
+  </div>
+ </section>
+
+ <section id="roster" class="hidden">
+  <div class="panel"><div class="row"><h2>⚾ 所属選手</h2><span class="pill" id="collection">図鑑 0 / 2030</span></div><div class="muted" style="font-size:12px">チームメンバーは最大70人。チームメンバーだけが人気・収益に反映されるよ。</div>
+  <div class="row" style="gap:8px;flex-wrap:wrap;margin:10px 0">
+   <strong id="teamMemberCount">チームメンバー 0 / 70人</strong>
+   <select id="rosterViewMode" onchange="renderRoster()" style="padding:8px;background:#17253a;color:white;border-radius:8px"><option value="all">全選手</option><option value="team">チームメンバーのみ</option></select>
+   <select id="rosterSort" onchange="renderRoster()" style="padding:8px;background:#17253a;color:white;border-radius:8px"><option value="default">並び順：標準</option><option value="rarity">レアリティ順</option><option value="level">レベル順</option><option value="pop">人気順</option><option value="name">名前順</option></select>
+  </div><div id="rosterList"></div></div>
+ </section>
+
+ <section id="encyclopedia" class="hidden">
+  <div class="panel">
+   <div class="row" style="flex-wrap:wrap"><h2>📖 選手名鑑</h2><span class="pill" id="encyclopediaCount">収録 1,000人＋限定選手</span></div>
+   <p class="muted" style="font-size:12px">通常選手1,000人と期間限定選手を掲載。未入手選手も能力・ポジションを確認できるよ。</p>
+   <div class="row" style="gap:8px;flex-wrap:wrap"><strong id="encyclopediaProgress">獲得 0 / 1000人</strong><strong id="encyclopediaPercent">0%</strong></div>
+   <div class="bar"><span id="encyclopediaBar" style="width:0%"></span></div>
+   <div class="encyclopedia-tools">
+    <input id="encyclopediaSearch" placeholder="選手名で検索" oninput="renderEncyclopedia()">
+    <select id="encyclopediaRarity" onchange="renderEncyclopedia()"><option value="all">全レアリティ</option><option>N</option><option>R</option><option>SR</option><option>SSR</option><option>UR</option><option>LR</option><option>TR</option><option>EX</option></select>
+    <select id="encyclopediaOwned" onchange="renderEncyclopedia()"><option value="all">入手状況：すべて</option><option value="owned">入手済み</option><option value="unowned">未入手</option></select>
+   </div>
+   <div id="encyclopediaList" class="encyclopedia-grid"></div>
+  </div>
+ </section>
+
+ <section id="lineup"  class="hidden">
+  <div class="grid">
+   <div class="panel">
+    <h2>📋 スターティングメンバー</h2>
+    <p class="muted">各ポジションに選手を配置しよう。適性◎なら本来の力を発揮、○・△・×だと勝率が下がるよ。</p>
+    <div class="field-board">
+     <div class="field-grass"></div>
+     <div class="field-dirt"></div>
+     <div id="lineupList" class="field-positions"></div>
+    </div>
+    <div class="lineup-top-actions">
+     <button class="gold" onclick="autoBuildEntireTeam()">📊 人気・収益重視で全自動編成</button>
+     <button class="primary" onclick="autoSetLineup()">✨ スタメン・ベンチだけ自動配置</button>
+     <button class="primary" onclick="autoRegisterTeamMembers()">👥 チームメンバー自動登録</button>
+     <button class="primary" onclick="saveLineup()">💾 スタメンを確定</button>
+    </div>
+    <div class="notice">ダイヤモンド上のポジションを選択して選手を配置できるよ。◎ メイン適性 / ○ サブ適性 / △ 限定適性 / × 適性なし</div>
+    <h3 style="margin-top:18px">🪑 ベンチメンバー（最大5人）</h3>
+    <p class="muted" style="font-size:12px">スタメン以外から控え選手を5人まで登録。自動編成では能力の高い順に選ばれるよ。</p>
+    <div id="benchList"></div>
+    <h3 style="margin-top:18px">👥 チームメンバー一覧（最大70人）</h3>
+    <p class="muted" style="font-size:12px">金色＝スタメン / 青色＝ベンチ / 緑色＝控え</p>
+    <div id="teamMemberLineupList" class="team-member-roster"></div>
+   </div>
+   <div class="panel">
+    <h2>🌱 選手育成・経験値変換</h2>
+    <div class="row"><span>所持経験値</span><strong id="trainingXP">0 XP</strong></div>
+    <p class="muted" style="font-size:12px">選手を経験値に変換し、育てたい選手に使おう。変換した選手は所属からいなくなるよ。</p>
+    <label class="muted">育成する選手</label>
+    <select id="trainingPlayerSelect" onchange="renderTraining()" style="width:100%;margin:6px 0;padding:9px;background:#17253a;color:white"></select>
+    <div id="trainingPlayerInfo" class="notice">選手を選択してね。</div>
+    <button class="gold" id="trainPlayerButton" onclick="trainSelectedPlayer()">選択選手を1レベル育成</button>
+    <div class="divider"></div>
+    <h3>一括レアリティ経験値変換</h3>
+    <p class="muted" style="font-size:12px">選んだレアリティの選手をまとめて経験値に変換。スタメン・チームメンバー・🔒ロック中の選手は対象外。</p>
+    <div id="bulkConvertList"></div>
+    <div class="divider"></div>
+    <h3>👥 チームメンバー以外を一括変換</h3>
+    <p class="muted" style="font-size:12px">チームメンバーに登録していない選手をまとめて経験値に変換。🔒ロック中とEXは対象外。</p>
+    <div id="bulkConvertAllStatus" class="notice">変換対象を確認中…</div>
+    <button class="gold" id="bulkConvertAllButton" onclick="bulkConvertAllNonMembers()">👥 チームメンバー以外を一括経験値変換</button>
+   </div>
+   <div class="panel">
+    <h2>⚾ 試合</h2>
+    <p class="muted">スタメンを確定すると、10秒ごとに試合が自動開始！勝敗は選手のレア度・守備適性・人気をもとに決まるよ。</p>
+    <div class="row"><span>現在の勝率目安</span><strong id="winChance">--</strong></div>
+    <div class="row" style="margin-top:8px"><span>次の試合</span><strong id="matchCooldown">挑戦可能</strong></div>
+    <div class="notice" id="matchMessage">スタメンを9ポジションに配置して試合しよう。</div>
+    <button class="gold" id="playMatchButton" onclick="playMatch()">試合開始！</button>
+    <p class="muted" style="font-size:12px;margin-top:10px">勝利すると5秒間、放置収益が2倍になるよ。試合は10秒ごとに自動で行われるよ。</p>
+   </div>
+  </div>
+ </section>
+
+ <section id="trade" class="hidden">
+  <div class="grid">
+   <div class="panel"><h2>🔄 トレード市場</h2><p class="muted">手持ちの選手1人を出して、市場の選手と交換。選手のレア度が近い相手が候補になるよ。</p><label class="muted" for="tradeSelect">放出する選手</label><select id="tradeSelect" style="width:100%;padding:10px;margin:8px 0;background:#17253a;color:white;border:1px solid #405878;border-radius:9px"></select><div id="tradeOffer"></div><button class="primary" id="tradeButton" onclick="doTrade()">この選手とトレード</button></div>
+   <div class="panel"><h2>トレードのルール</h2><p>・選手を1人出して、別の選手を1人獲得。</p><p>・相手候補はレア度を参考に自動提示。</p><p>・トレード後も選手の育成やレベル上げは不要。</p><div class="notice">同じ選手を複数獲得することもあるよ。コレクションを完成させよう！</div></div>
+  </div>
+ </section>
+
+ <section id="upgrade" class="hidden">
+  <div class="grid">
+   <div class="panel"><h2>🏟️ 球場を大きくする</h2><p class="muted">球場を拡張すると観客が増え、全体収益にボーナスが付くよ。</p><div class="big" id="upgradeLevel">レベル 1</div><div id="upgradeDesc" class="notice">収容人数 5,000人</div><button class="gold" id="upgradeButton" onclick="upgradeStadium()">球場を拡張する</button></div>
+   <div class="panel"><h2>球団の成長</h2><div class="row"><span>収容人数</span><strong id="capacity">5,000人</strong></div><div class="row"><span>収益ボーナス</span><strong id="stadiumBonus">+0%</strong></div><div class="row"><span>ファン数</span><strong id="fansDetail">0人</strong></div></div>
+  </div>
+ </section>
+ <div class="footer">試作版 v0.3 · データはこのブラウザに自動保存されます。ブラウザのデータ削除や別端末への移行で消える場合があります。</div>
+</div>
+
+<div id="gachaStage" class="gacha-stage" role="dialog" aria-modal="true" aria-label="ガチャ演出">
+ <div id="gachaCutin" class="gacha-cutin"><div class="gacha-cutin-stripe"></div><div class="gacha-cutin-label">SPECIAL CUT-IN</div><div id="gachaCutinRarity" class="gacha-cutin-rarity">SSR</div><div id="gachaCutinName" class="gacha-cutin-name">STAR PLAYER</div><div class="gacha-cutin-copy">運命を切り開け。</div></div>
+ <div id="gachaMachine" class="gacha-machine">
+  <div class="gacha-lamps"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="gacha-kicker">★ BASEBALL SUPER SCOUT ★</div>
+  <div class="gacha-title" id="stageTitle">スカウト開始！</div>
+  <div class="gacha-burst" id="gachaBurst">激アツ演出！</div>
+  <div class="gacha-orb-wrap"><div class="gacha-orb" id="stageOrb">⚾</div></div>
+  <div class="gacha-sub" id="stageSub">運命の一球が選手を呼び寄せる…</div>
+  <button type="button" class="gacha-skip" id="gachaSkip" onclick="skipGachaAnimation()">⏭ 演出スキップ</button>
+  <button type="button" class="gold" id="stageContinue" onclick="closeGachaStage()" style="display:none;margin:10px auto">結果を確認！！</button>
+  <button type="button" class="gacha-push" id="gachaPush" onclick="pressGachaPush()" style="display:none">PUSH!! 0/5</button>
+  <div id="stageResults" class="gacha-results"></div>
+ </div>
+</div>
+
+<div id="playoffLive" class="playoff-live" aria-modal="true" role="dialog">
+ <div class="playoff-live-board">
+  <div class="playoff-live-kicker">🏆 CHAMPIONSHIP PLAYOFF</div>
+  <h2 id="playoffLiveTitle">プレーオフ</h2>
+  <div class="playoff-live-teams"><div><small>HOME</small><strong id="playoffHomeName">あなたの球団</strong></div><div class="playoff-live-score"><span id="playoffHomeScore">0</span><i>－</i><span id="playoffAwayScore">0</span></div><div><small>AWAY</small><strong id="playoffAwayName">ライバル球団</strong></div></div>
+  <div class="playoff-inning" id="playoffInning">試合開始前</div>
+  <div class="playoff-linescore" id="playoffLineScore"></div>
+  <div class="playoff-live-comment" id="playoffLiveComment">プレーボール！</div>
+  <div class="playoff-live-result" id="playoffLiveResult"></div>
+  <button class="gold" id="playoffLiveClose" onclick="closePlayoffLive()" style="display:none">結果を確認</button>
+ </div>
+</div>
+<style>
+/* TRはカード・名前・バッジまで金色の光を強烈に放つ */
+.rarity-TR{animation:trGoldFrenzy 1.05s ease-in-out infinite alternate!important;filter:drop-shadow(0 0 7px #ffd700) drop-shadow(0 0 17px #ff9d00)!important}
+@keyframes trGoldFrenzy{0%{text-shadow:0 0 4px #fff,0 0 12px #ffd700,0 0 25px #ffae00;filter:brightness(1.05) drop-shadow(0 0 8px #ffd700)}100%{text-shadow:0 0 7px #fff,0 0 20px #fff000,0 0 38px #ff8c00,0 0 58px #ff4d00;filter:brightness(1.65) drop-shadow(0 0 18px #ffdf00)}}
+.gacha-result-card.TR,.player:has(.rarity-TR),.team-member-chip:has(.rarity-TR){position:relative;overflow:hidden;border:2px solid #ffe45c!important;background:linear-gradient(130deg,#3d2600,#a96b00 24%,#ffe56d 45%,#7a4800 65%,#ffdf45)!important;box-shadow:0 0 14px #ffd700,0 0 32px #ff9d00,inset 0 0 20px #fff3a0!important;animation:trCardPulse .7s ease-in-out infinite alternate}
+.gacha-result-card.TR:after,.player:has(.rarity-TR):after,.team-member-chip:has(.rarity-TR):after{content:"";position:absolute;inset:-80% -40%;background:linear-gradient(110deg,transparent 40%,#fff9b8aa 48%,#fff 51%,#fff9b855 54%,transparent 62%);transform:translateX(-70%) rotate(12deg);animation:trShine 1.15s linear infinite;pointer-events:none}
+@keyframes trCardPulse{to{box-shadow:0 0 24px #fff000,0 0 55px #ff9d00,inset 0 0 28px #fff!important}}
+@keyframes trShine{to{transform:translateX(75%) rotate(12deg)}}
+.gacha-machine.plain-result{border-color:#60758e;box-shadow:0 0 12px #60758e44}
+.playoff-live{position:fixed;inset:0;z-index:10050;display:none;align-items:center;justify-content:center;padding:clamp(8px,2vw,24px);background:radial-gradient(circle at 50% 20%,#29486c,#08111f 70%);color:#fff}
+.playoff-live.show{display:flex}
+.playoff-live-board{width:100%;height:100%;max-width:1500px;max-height:1000px;overflow:auto;border:2px solid #d9b85b;border-radius:20px;padding:clamp(14px,3vw,38px);background:linear-gradient(145deg,#142b45,#07111e);box-shadow:0 0 55px #d6ad4b66;display:flex;flex-direction:column;justify-content:space-evenly;text-align:center}
+.playoff-live-kicker{font-weight:1000;letter-spacing:.2em;color:#ffdc79;font-size:clamp(12px,2vw,20px)}
+.playoff-live-board h2{font-size:clamp(30px,6vw,76px);margin:8px}
+.playoff-live-teams{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center}
+.playoff-live-teams small{display:block;color:#ffdc79;letter-spacing:.15em}
+.playoff-live-teams strong{display:block;font-size:clamp(14px,2.4vw,30px);margin-top:8px}
+.playoff-live-score{font-size:clamp(52px,12vw,150px);font-weight:1000;color:#fff1a8;text-shadow:0 0 24px #ffcb4d}
+.playoff-live-score i{font-style:normal;font-size:.5em;color:#b7c8d9}
+.playoff-inning{font-size:clamp(22px,4vw,46px);font-weight:900;color:#8de4ff}
+.playoff-linescore{display:grid;grid-template-columns:repeat(9,minmax(24px,1fr));gap:4px;max-width:900px;width:100%;margin:0 auto}
+.playoff-linescore span{padding:clamp(7px,1.5vw,15px) 2px;border:1px solid #45617d;border-radius:7px;background:#1c3551;font-size:clamp(13px,2vw,22px);font-weight:800}
+.playoff-live-comment{font-size:clamp(18px,3.5vw,38px);font-weight:900;min-height:2em}
+.playoff-live-result{font-size:clamp(22px,4vw,48px);font-weight:1000;color:#ffe18a}
+@media(max-width:600px){.playoff-live-teams{gap:4px}.playoff-live-board{border-radius:12px}.playoff-linescore{gap:2px}.playoff-linescore span{padding:8px 1px}}
+</style>
+<script>
+const rosterPool = [
+ ["青木 翔太","N","外野手","俊足の若手",1,18,"⚾"],["田中 健","N","投手","制球派",1,15,"🥎"],["山本 直樹","N","内野手","守備職人",1,17,"🧤"],["佐藤 大地","N","捕手","堅実なリード",1,16,"🧢"],
+ ["中村 亮","R","外野手","期待の長距離砲",5,30,"💥"],["伊藤 海斗","R","投手","先発ローテ候補",5,28,"🔥"],["小林 悠","R","内野手","勝負強い打者",5,32,"⚾"],["加藤 陸","R","外野手","人気急上昇",5,38,"⭐"],
+ ["高橋 蓮","SR","投手","奪三振エース",15,55,"🔥"],["吉田 蒼","SR","内野手","球界屈指の強打者",15,65,"💪"],["松本 颯","SR","外野手","ファン人気抜群",15,75,"🌟"],["井上 颯太","SR","捕手","司令塔",15,58,"🧢"],
+ ["藤原 隼人","SSR","投手","球団の絶対的エース",35,100,"👑"],["大谷 悠真","SSR","外野手","全国区のスター",35,130,"🌠"],["坂本 陸","SSR","内野手","不動の4番",35,115,"💎"],
+ ["神崎 レオ","UR","投手","伝説級の怪物",80,220,"🐉"],["一ノ瀬 蓮","UR","外野手","国民的スーパースター",80,260,"🏆"],["天城 翼","UR","内野手","史上最高の天才",80,240,"✨"],
+ ["森田 司","R","捕手","巧みな配球",5,29,"🧢"],["白石 陽","SR","外野手","華のあるスター候補",15,68,"🌈"]
+].map((p,i)=>({id:i,name:p[0],rarity:p[1],pos:p[2],desc:p[3],bonus:p[4],pop:p[5],emoji:p[6]}));
+const POSITIONS=["投手","捕手","一塁手","二塁手","三塁手","遊撃手","左翼手","中堅手","右翼手"];
+// 既存20人を残し、姓×名の組み合わせで重複しない選手を950人追加（通常選手970人＋EX選手30人＝合計1,000人）
+const surnames=["佐々木","山田","鈴木","高橋","田中","渡辺","伊藤","中村","小林","加藤","吉田","山口","松本","井上","木村","林","清水","斎藤","森","池田","橋本","阿部","石川","山崎","前田","藤田","後藤","岡田","長谷川","村上","近藤","石井","遠藤","青木","坂本","福田","太田","西村","藤井","金子","岡本","藤原","三浦","中島","原田","小川","松田","竹内","和田","中野","森田","柴田","酒井","工藤","横山","宮崎","内田","高木","安藤","谷口","大野","丸山","今井","河野","藤本","武田","上田","杉山","増田","小野","平野","菅原","久保","千葉","岩田","桜井","野口","松井","菊池","野村","新井","渡部","大塚","小山","石田","浜田","荒木","堀","尾崎","望月","星野","黒田","秋山","宮本","内藤","平田","川口","大西","北村"];
+const givenNames=["翔太","健","直樹","大地","亮","海斗","悠","陸","蓮","蒼","颯","颯太","隼人","悠真","翼","大翔","拓海","優斗","陽向","湊","晴","樹","一輝","駿","龍之介","和真","玲央","瑛太","奏太","歩夢","悠斗","瑛介","光","一真","大雅","朝陽","瑛斗","修平","智也","涼介","圭吾","大樹","悠介","翔","優真","奏","瑛","拓真","凌","一成","海翔","陽太","龍","大和","蒼空","千隼","瑠偉"];
+const existingNames=new Set(rosterPool.map(p=>p.name));
+const rarityForGenerated=i=>i<466?"N":i<719?"R":i<854?"SR":i<911?"SSR":i<936?"UR":i<946?"LR":"TR";
+const bonusForGenerated={N:1,R:5,SR:15,SSR:35,UR:80,LR:150,TR:260};
+const emojiForGenerated={N:"⚾",R:"🥎",SR:"🔥",SSR:"🌟",UR:"👑",LR:"💠",TR:"🪽"};
+let generatedCount=0;
+for(let a=0;a<surnames.length && generatedCount<950;a++){
+ for(let b=0;b<givenNames.length && generatedCount<950;b++){
+  const name=surnames[a]+" "+givenNames[b];
+  if(existingNames.has(name))continue;
+  existingNames.add(name);
+  const i=generatedCount,rarity=rarityForGenerated(i);
+  const pos=POSITIONS[(i*7+a*3+b)%POSITIONS.length];
+  const popBase={N:14,R:30,SR:65,SSR:115,UR:230,LR:360,TR:520}[rarity];
+  rosterPool.push({id:20+i,name,rarity,pos,desc:"個性豊かな"+pos,bonus:bonusForGenerated[rarity],
+    pop:popBase+((i*13+a*5+b*3)%31),emoji:emojiForGenerated[rarity],generated:true});
+  generatedCount++;
+ }
+}
+if(rosterPool.length!==970)throw new Error("通常選手データ数が970人になりませんでした: "+rosterPool.length);
+const positionMap=[
+ ["投手"],["投手"],["遊撃手","二塁手","三塁手"],["捕手","一塁手"],
+ ["左翼手","右翼手","中堅手"],["投手"],["一塁手","三塁手"],["中堅手","左翼手","右翼手"],
+ ["投手"],["三塁手","一塁手","遊撃手"],["右翼手","中堅手","左翼手"],["捕手"],
+ ["投手"],["中堅手","右翼手","左翼手"],["一塁手","三塁手"],
+ ["投手"],["左翼手","右翼手","中堅手"],["遊撃手","二塁手","三塁手"],
+ ["捕手","一塁手"],["左翼手","中堅手","右翼手"]
+];
+rosterPool.forEach((p,i)=>{
+  p.aptitudes={};
+  POSITIONS.forEach(pos=>p.aptitudes[pos]="×");
+  let assigned=positionMap[i]||[p.pos];
+  if(p.generated){
+    const main=POSITIONS.indexOf(p.pos);
+    assigned=[p.pos,POSITIONS[(main+1+(i%3))%POSITIONS.length],POSITIONS[(main+4+(i%2))%POSITIONS.length]];
+  }
+  assigned.forEach((pos,j)=>p.aptitudes[pos]=j===0?"◎":j===1?"○":"△");
+  p.mainPosition=assigned[0];
+});
+
+
+const exclusiveNames=[
+ "神代 アーク","天翔 カイ","白銀 レイ","皇帝 シオン","星砕き ゼノ",
+ "無限 ユウト","蒼天 リュウ","雷帝 ガク","幻影 セナ","不滅 ハヤテ",
+ "天頂 ルカ","覇王 トウマ","銀河 アオイ","神速 レン","奇跡 ミナト",
+ "紅蓮 カナタ","絶対王者 ジン","天空 ソラ","聖域 ヒカル","終焉 ノア",
+ "月影 イツキ","極星 タクト","神話 ケント","龍王 リョウ","光速 シュウ",
+ "不敗 マコト","超越 ユウマ","伝説 アサヒ","永遠 カイト","創世 ハルト"
+];
+const exclusivePlayers=exclusiveNames.map((name,i)=>{
+ const pos=POSITIONS[i%POSITIONS.length],id=3000+i;
+ const p={id,name,rarity:"EX",pos,desc:"神話級リーグ限定選手",bonus:260,pop:500+(i%10)*20,emoji:"🌌",generated:true,exclusive:true,aptitudes:{}};
+ POSITIONS.forEach(x=>p.aptitudes[x]="×");p.aptitudes[pos]="◎";p.aptitudes[POSITIONS[(i+1)%POSITIONS.length]]="○";p.mainPosition=pos;
+ return p;
+});
+rosterPool.push(...exclusivePlayers);
+if(rosterPool.length!==1000)throw new Error("選手総数が1000人になりませんでした: "+rosterPool.length);
+const limitedPlayerDefs=[
+ ["星宮 セイラ","UR","投手",0],["黒曜 カグラ","UR","遊撃手",2],
+ ["天音 ルミナ","UR","中堅手",7],["白夜 レオン","LR","捕手",11],
+ ["流星 アルト","LR","右翼手",10],["銀河 ミライ","TR","投手",5]
+];
+const limitedPlayers=limitedPlayerDefs.map(([name,rarity,pos,seed],i)=>{
+ const template=rosterPool.find(p=>p.rarity===rarity&&p.pos===pos)||rosterPool.find(p=>p.rarity===rarity)||rosterPool[seed];
+ const p={...template,id:4000+i,name,rarity,pos,desc:"期間限定・星降るスターズ",emoji:"🌠",limited:true,generated:true,aptitudes:{...(template.aptitudes||{})}};
+ p.mainPosition=pos;
+ return p;
+});
+
+function portraitHtml(p){
+ const seed=Number(p.id)||0;
+ const skins=["#f2c6a5","#dca77f","#f0d0b4","#b97855","#e6b895","#c98d70"];
+ const hairs=["#24202a","#493329","#171c2b","#8a5b35","#d5b16a","#b9c7d5"];
+ const jerseys=["#244d82","#8b2635","#1d6a59","#49377f","#9b6427","#293b4d"];
+ const skin=skins[seed%skins.length],hair=hairs[(seed*3+1)%hairs.length],jersey=jerseys[(seed*5+2)%jerseys.length];
+ const cap=jerseys[(seed*7+3)%jerseys.length],faceW=25+(seed%4),hairStyle=seed%3;
+ const hairShape=hairStyle===0
+  ? `<path d="M${50-faceW} 39 Q${50-faceW-3} 9 50 12 Q${50+faceW+3} 9 ${50+faceW} 39 L${50+faceW-5} 31 Q50 23 ${50-faceW+5} 31Z" fill="${hair}"/>`
+  : hairStyle===1
+  ? `<path d="M${50-faceW} 40 Q${50-faceW+1} 5 50 10 Q${50+faceW+2} 8 ${50+faceW} 40 L${50+faceW-2} 25 Q50 32 ${50-faceW+2} 24Z" fill="${hair}"/>`
+  : `<path d="M${50-faceW} 40 Q${50-faceW-5} 12 50 11 Q${50+faceW+5} 12 ${50+faceW} 40 L${50+faceW-4} 32 Q50 25 ${50-faceW+4} 32Z" fill="${hair}"/>`;
+ const eyeY=48+(seed%3),eyeGap=9+(seed%3);
+ return `<svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${escapeHtml(p.name)}の選手ポートレート"><defs><linearGradient id="bg${seed}" x2="0" y2="1"><stop stop-color="${cap}"/><stop offset="1" stop-color="#101a2d"/></linearGradient></defs><rect width="100" height="120" fill="url(#bg${seed})"/><path d="M8 120 Q12 82 50 79 Q88 82 92 120" fill="${jersey}"/><path d="M38 78 L50 96 62 78" fill="#f4f6fa"/><rect x="44" y="68" width="12" height="17" rx="5" fill="${skin}"/><ellipse cx="50" cy="48" rx="${faceW}" ry="32" fill="${skin}"/>${hairShape}<path d="M${50-eyeGap-4} ${eyeY} q4 -3 8 0 M${50+eyeGap-4} ${eyeY} q4 -3 8 0" stroke="#30252a" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="${50-eyeGap}" cy="${eyeY+1}" r="1.8" fill="#171923"/><circle cx="${50+eyeGap}" cy="${eyeY+1}" r="1.8" fill="#171923"/><path d="M50 50 l-2 9 4 1" stroke="#a86f5b" stroke-width="1.5" fill="none"/><path d="M43 66 Q50 ${70+(seed%3)} 57 66" stroke="#8b4547" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M${50-faceW-2} 34 Q50 2 ${50+faceW+2} 34 L${50+faceW+1} 27 Q50 4 ${50-faceW-1} 27Z" fill="${hair}"/><path d="M17 29 Q50 3 83 29 L78 35 Q50 18 22 35Z" fill="${cap}"/><path d="M16 29 Q50 20 84 29 L78 35 Q50 27 22 35Z" fill="#ffffff22"/><text x="50" y="111" text-anchor="middle" font-size="8" font-weight="bold" fill="#ffffffcc">BASEBALL</text></svg>`;
+}
+
+function aptitudeLabel(p){
+  return POSITIONS.filter(pos=>p.aptitudes?.[pos]&&p.aptitudes[pos]!=="×")
+    .map(pos=>pos+p.aptitudes[pos]).join("・");
+}
+const ratesCash=[["N",82],["R",14],["SR",3],["SSR",0.8],["UR",0.2]];
+const ratesCoin=[["N",35],["R",30],["SR",20],["SSR",10],["UR",4],["LR",0.9],["TR",0.1]];
+const ratesLegend=[["N",45],["R",30],["SR",15],["SSR",7],["UR",2.5],["LR",0.5]];
+let state={money:50000,coins:3,roster:[],stadium:1,fans:500,last:Date.now(),lastBonus:"",news:[],gachaLog:[],lineup:{},bench:[],nextMatchAt:0,doubleIncomeUntil:0,lastMatchResult:"",matchCount:0,lastHomeScore:null,lastAwayScore:null,homeInnings:[],awayInnings:[],visibleInning:9,matchInProgress:false,soundEnabled:false,season:{played:0,wins:0,losses:0,teams:[]},seasonOver:false,seasonStarted:true,developmentPoints:0,trainingXP:0,academyLevel:1,tactic:"balanced",eventUntil:0,eventBonus:0,eventName:"なし",eventAt:0,playoff:{played:0,wins:0,losses:0,done:false},achievements:[],leagueLevel:1,awaitingSeasonStart:false,specialGachaTickets:0,specialGachaUsed:0,gachaPulls:0,exTicketRewardedLeagues:[],missionClaims:[],limitedBannerStartAt:0,limitedBannerEndAt:0};
+const specialAbilities=[
+ {id:"artist",name:"アーチスト",icon:"💥",desc:"打撃能力 +10%",effect:"batting",bonus:0.10},
+ {id:"ace",name:"絶対的エース",icon:"🎯",desc:"投手能力 +12%",effect:"pitching",bonus:0.12},
+ {id:"wall",name:"鉄壁守備",icon:"🧤",desc:"守備能力 +10%",effect:"fielding",bonus:0.10},
+ {id:"speed",name:"韋駄天",icon:"⚡",desc:"走塁能力 +10%",effect:"running",bonus:0.10},
+ {id:"clutch",name:"勝負師",icon:"🔥",desc:"試合能力 +6%",effect:"all",bonus:0.06},
+ {id:"captain",name:"キャプテン",icon:"👑",desc:"チーム全体の試合能力 +3%",effect:"team",bonus:0.03}
+];
+function specialAbility(p){return specialAbilities.find(a=>a.id===p?.specialAbility)||null;}
+function abilityLabel(p){const a=specialAbility(p);return a?a.icon+" "+a.name:"未獲得";}
+function awardSeasonTitles(){
+ const stats=state.seasonStats||{};
+ const players=state.roster.filter(p=>stats[String(p.id)]);
+ if(!players.length){state.previousSeasonAwards="個人タイトル：対象選手なし";return;}
+ const metric=(p,k)=>Number(stats[String(p.id)]?.[k]||0);
+ const awards=[
+  {title:"シーズンMVP",key:"mvp",ability:"captain",score:p=>metric(p,"runsBattedIn")+metric(p,"homeRuns")*3+metric(p,"hits")*0.5},
+  {title:"本塁打王",key:"homeRuns",ability:"artist",score:p=>metric(p,"homeRuns")},
+  {title:"最多安打",key:"hits",ability:"clutch",score:p=>metric(p,"hits")},
+  {title:"盗塁王",key:"steals",ability:"speed",score:p=>metric(p,"steals")},
+  {title:"首位打者",key:"average",ability:"wall",score:p=>metric(p,"atBats")?metric(p,"hits")/metric(p,"atBats"):0},
+  {title:"最多勝",key:"wins",ability:"ace",score:p=>metric(p,"pitcherWins")}
+ ];
+ const winners=[];
+ for(const a of awards){
+  const candidates=[...players];
+  candidates.sort((x,y)=>a.score(y)-a.score(x)||String(x.name).localeCompare(String(y.name),"ja"));
+  const winner=candidates[0];
+  if(!winner||a.score(winner)<=0)continue;
+  if(!Array.isArray(winner.specialAbilitiesOwned))winner.specialAbilitiesOwned=winner.specialAbility?[winner.specialAbility]:[];
+  if(!winner.specialAbilitiesOwned.includes(a.ability))winner.specialAbilitiesOwned.push(a.ability);
+  winner.specialAbility=a.ability;
+  if(!Array.isArray(winner.specialAbilityTitles))winner.specialAbilityTitles=[];
+  if(!winner.specialAbilityTitles.includes(a.title))winner.specialAbilityTitles.push(a.title);
+  winners.push({title:a.title,name:winner.name,ability:specialAbilities.find(x=>x.id===a.ability).name});
+ }
+ state.previousSeasonAwards=winners.length
+  ?"🏅 個人タイトル受賞者："+winners.map(x=>x.title+"："+x.name+"（特殊能力「"+x.ability+"」獲得）").join(" ／ ")
+  :"🏅 個人タイトル：該当者なし";
+ if(winners.length)addNews("🏅 シーズン個人タイトル発表！ "+winners.map(x=>x.title+"："+x.name+"（"+x.ability+"）").join("・"));
+ else addNews("🏅 シーズン個人タイトル発表！今回は受賞者なし。");
+}
+function recordPlayerSeasonStats(){
+ if(!state.seasonStats)state.seasonStats={};
+ const starters=POSITIONS.map(pos=>({pos,index:state.lineup?.[pos]})).filter(x=>Number.isInteger(x.index)&&state.roster[x.index]);
+ starters.forEach(({pos,index})=>{
+  const p=state.roster[index],id=String(p.id);
+  const st=state.seasonStats[id]||(state.seasonStats[id]={hits:0,atBats:0,homeRuns:0,runsBattedIn:0,steals:0,pitcherWins:0});
+  st.atBats+=Math.floor(Math.random()*2)+3;
+  const hits=Math.floor(Math.random()*3);
+  st.hits+=hits;
+  if(Math.random()<0.12){st.homeRuns++;st.runsBattedIn+=Math.floor(Math.random()*3)+1;}
+  else st.runsBattedIn+=Math.floor(Math.random()*2);
+  if(Math.random()<0.10)st.steals++;
+  if(pos==="投手"&&Math.random()<0.45)st.pitcherWins++;
+ });
+}
+function load(){
+ try{
+  let s=JSON.parse(localStorage.getItem("baseballIdleSave"));
+  if(s)state={...state,...s};
+  state.teamName=String(state.teamName||"マイ球団").trim().slice(0,20)||"マイ球団";
+  if(!Number(state.limitedBannerStartAt)||!Number(state.limitedBannerEndAt)){
+   state.limitedBannerStartAt=Date.now();
+   state.limitedBannerEndAt=Date.now()+7*24*60*60*1000;
+  }
+
+  if(s && !Array.isArray(s.exTicketRewardedLeagues)){
+   state.exTicketRewardedLeagues=Array.from({length:Math.max(0,(Number(state.leagueLevel)||1)-1)},(_,i)=>i+1);
+  }
+  const previousRoster=state.roster||[];
+  const previousLineup=state.lineup||{};
+  const seenIds=new Set(),indexMap={};
+  const uniqueRoster=[];
+  previousRoster.forEach((old,oldIndex)=>{
+    const base=rosterPool.find(x=>x.id===old.id);
+    const player=base?{...base,...old,aptitudes:old.aptitudes||base.aptitudes,mainPosition:old.mainPosition||base.mainPosition}:old;
+    const identity=String(player.id);
+    if(seenIds.has(identity))return;
+    seenIds.add(identity);
+    indexMap[oldIndex]=uniqueRoster.length;
+    uniqueRoster.push(player);
+  });
+  state.roster=uniqueRoster;
+  state.roster.forEach(p=>{
+   p.locked=!!p.locked;
+   p.awakeningRank=Math.max(0,Math.min(5,Number(p.awakeningRank)||0));
+   p.awakeningCopies=Math.max(0,Number(p.awakeningCopies)||0);
+   if(!specialAbilities.some(a=>a.id===p.specialAbility))p.specialAbility=null;
+  });
+  if(!state.seasonStats||typeof state.seasonStats!=="object")state.seasonStats={};
+  // 旧バージョンで配布済みのEX選手だけを一度限りで整理（今後獲得するEXは保持）
+  if(!state.exLegacyCleanupDone){
+   state.roster=state.roster.filter(player=>player.rarity!=="EX");
+   state.exLegacyCleanupDone=true;
+  }
+  state.trainingXP=Math.max(0,Number(state.trainingXP)||0);
+  if(!state.teamMemberMigrationDone){
+   state.roster.forEach((p,i)=>{p.teamMember=i<70;});
+   state.teamMemberMigrationDone=true;
+  }else{
+   state.roster.forEach(p=>{p.teamMember=!!p.teamMember;});
+   let members=state.roster.filter(p=>p.teamMember);
+   if(members.length>70)members.slice(70).forEach(p=>p.teamMember=false);
+  }
+  state.bench=Array.isArray(state.bench)?state.bench.map(String):[];
+  state.lineup={};
+  Object.entries(previousLineup).forEach(([pos,oldIndex])=>{
+    const original=previousRoster[oldIndex];
+    if(!original || original.rarity==="EX")return;
+    const mapped=state.roster.findIndex(player=>String(player.id)===String(original.id));
+    if(mapped>=0)state.lineup[pos]=mapped;
+  });
+  state.money=Number.isFinite(Number(state.money))?Math.max(0,Number(state.money)):50000;
+  state.stadium=Math.max(1,Math.floor(Number(state.stadium)||1));
+  state.nextMatchAt=Number(state.nextMatchAt)||0;
+  state.doubleIncomeUntil=Number(state.doubleIncomeUntil)||0;
+  state.lastMatchResult=state.lastMatchResult||"";
+  state.matchCount=Number(state.matchCount)||0;
+  state.lastHomeScore=Number.isInteger(state.lastHomeScore)?state.lastHomeScore:null;
+  state.lastAwayScore=Number.isInteger(state.lastAwayScore)?state.lastAwayScore:null;
+  state.homeInnings=Array.isArray(state.homeInnings)?state.homeInnings:[];
+  state.awayInnings=Array.isArray(state.awayInnings)?state.awayInnings:[];
+  state.visibleInning=Number.isInteger(state.visibleInning)?Math.max(0,Math.min(9,state.visibleInning)):9;
+  state.matchInProgress=false;
+  state.soundEnabled=!!state.soundEnabled;
+  state.season=state.season||{played:0,wins:0,losses:0,teams:[]};
+  state.season.played=Number(state.season.played)||0;
+  state.season.wins=Number(state.season.wins)||0;
+  state.season.losses=Number(state.season.losses)||0;
+  if(!Array.isArray(state.season.teams)||state.season.teams.length!==6){
+   state.season.teams=[
+    {name:"マイ球団",wins:0,losses:0,mine:true},
+    {name:"東京スカイ",wins:0,losses:0},{name:"大阪ブレイズ",wins:0,losses:0},
+    {name:"名古屋スターズ",wins:0,losses:0},{name:"横浜ウェーブ",wins:0,losses:0},{name:"福岡サンダー",wins:0,losses:0}
+   ];
+  }
+  state.season.teams=makeLeagueTeams(state.leagueLevel||1,state.season.teams);
+  state.seasonOver=!!state.seasonOver;
+  state.seasonStarted=state.seasonStarted!==false;
+  state.developmentPoints=Math.max(0,Number(state.developmentPoints??state.duplicatePoints)||0);delete state.duplicatePoints;
+  state.academyLevel=Math.max(1,Number(state.academyLevel)||1);
+  state.tactic=state.tactic||"balanced";
+  state.eventUntil=Number(state.eventUntil)||0;
+  state.eventBonus=Number(state.eventBonus)||0;
+  state.eventName=state.eventName||"なし";
+  state.eventAt=Number(state.eventAt)||0;
+  state.playoff=state.playoff||{played:0,wins:0,losses:0,done:false};
+  state.exTicketRewardedLeagues=Array.isArray(state.exTicketRewardedLeagues)?state.exTicketRewardedLeagues:[];
+  state.achievements=Array.isArray(state.achievements)?state.achievements:[];
+  state.leagueLevel=Math.max(1,Number(state.leagueLevel)||1);
+   state.awaitingSeasonStart=!!state.awaitingSeasonStart;
+  state.specialGachaTickets=Math.max(0,Number(state.specialGachaTickets)||0);
+  state.specialGachaUsed=Math.max(0,Number(state.specialGachaUsed)||0);
+  state.gachaPulls=Math.max(0,Number(state.gachaPulls)||0);
+  state.missionClaims=Array.isArray(state.missionClaims)?state.missionClaims:[];
+ }catch(e){}
+}
+function saveTeamName(){
+ const input=document.getElementById("teamNameInput");
+ const name=String(input?.value||"").trim().replace(/[<>]/g,"").slice(0,20);
+ if(!name){alert("球団名を入力してね。");return;}
+ state.teamName=name;
+ if(Array.isArray(state.season?.teams)){
+  const mine=state.season.teams.find(t=>t.mine);
+  if(mine)mine.name=name;
+ }
+ save();update();renderSeason();
+ alert("球団名を「"+name+"」に変更したよ！");
+}
+function updateScoreboardTeamNames(){
+ const mine=state.teamName||"マイ球団";
+ const rival=(state.season?.teams||[]).find(t=>!t.mine)?.name||"対戦相手";
+ const home=document.getElementById("scoreHomeTeamName");
+ const away=document.getElementById("scoreAwayTeamName");
+ if(home)home.textContent=mine;
+ if(away)away.textContent=rival;
+ const display=document.getElementById("teamNameDisplay");
+ if(display)display.textContent=mine;
+ const input=document.getElementById("teamNameInput");
+ if(input && document.activeElement!==input)input.value=mine;
+}
+function save(){state.last=Date.now();localStorage.setItem("baseballIdleSave",JSON.stringify(state));}
+function startFreshGame(){
+ askConfirm("現在のセーブデータをバックアップして、新しいゲームを始めます。今のデータは消えません。よろしいですか？",()=>{
+  try{
+   save();
+   const current=localStorage.getItem("baseballIdleSave")||JSON.stringify(state);
+   const stamp=new Date().toISOString().replace(/[:.]/g,"-");
+   const backupKey="baseballIdleSave_backup_"+stamp;
+   localStorage.setItem(backupKey,current);
+   const backups=JSON.parse(localStorage.getItem("baseballIdleSave_backups")||"[]");
+   backups.unshift({key:backupKey,date:new Date().toLocaleString("ja-JP")});
+   localStorage.setItem("baseballIdleSave_backups",JSON.stringify(backups.slice(0,10)));
+   // beforeunload の自動保存で旧データが復活しないようにする
+   window.skipSaveOnUnload=true;
+   localStorage.removeItem("baseballIdleSave");
+   location.reload();
+  }catch(e){
+   alert("バックアップに失敗したため、新規ゲームは開始しませんでした。ブラウザの保存容量を確認してね。");
+  }
+ });
+}
+let toastTimer=null;
+function alert(message){const el=document.getElementById("toast");if(!el){console.log(message);return;}el.textContent=String(message);el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2600);}
+function askConfirm(message,onYes){const root=document.getElementById("confirmRoot");root.innerHTML=`<div class="confirm-backdrop"><div class="confirm-box"><p>${escapeHtml(message)}</p><div class="confirm-actions"><button onclick="closeConfirm()">キャンセル</button><button class="gold" onclick="confirmYes()">実行する</button></div></div></div>`;window.confirmCallback=onYes;}
+function closeConfirm(){document.getElementById("confirmRoot").innerHTML="";window.confirmCallback=null;}
+function confirmYes(){const fn=window.confirmCallback;closeConfirm();if(fn)fn();}
+function fmt(n){return "¥"+Math.floor(n).toLocaleString("ja-JP")}
+function fmtPeople(n){return Math.floor(n).toLocaleString("ja-JP")+"人"}
+function addNews(s){state.news.unshift(new Date().toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit"})+" "+s);state.news=state.news.slice(0,30)}
+const LEAGUES=[
+ {name:"小学生リーグ",multiplier:1.0},
+ {name:"中学生リーグ",multiplier:1.5},
+ {name:"高校生リーグ",multiplier:2.2},
+ {name:"大学生リーグ",multiplier:3.0},
+ {name:"独立リーグ",multiplier:4.0},
+ {name:"日本プロ野球２軍",multiplier:5.5},
+ {name:"日本プロ野球１軍",multiplier:7.5},
+ {name:"メジャーリーグ",multiplier:10.0},
+ {name:"地球リーグ",multiplier:14.0},
+ {name:"太陽系リーグ",multiplier:20.0},
+ {name:"天の川銀河系リーグ",multiplier:30.0},
+ {name:"宇宙リーグ",multiplier:50.0}
+];
+const LEAGUE_TEAMS=[
+ ["マイ球団","さくらキッズ","わんぱくスターズ","こどもファイターズ","元気ベースボール","未来ジュニア"],
+ ["マイ球団","彩中クラブ","青葉中学","東西ジュニア","若葉中学校","北辰中学"],
+ ["マイ球団","桜ヶ丘高校","青嵐学園","甲子園学院","白球高校","明星高校"],
+ ["マイ球団","東都大学","西京大学","北海学園大","南都学院大","中央スポーツ大"],
+ ["マイ球団","埼玉レッドフォックス","千葉シーウルブズ","神奈川ブルーリーフ","群馬サンダーズ","栃木ゴールデン"],
+ ["マイ球団","東都フェニックス二軍","大阪ブルーウェーブ二軍","名古屋グリフォンズ二軍","北海オーロラ二軍","福岡ハリケーンズ二軍"],
+ ["マイ球団","東京インペリアルズ","大阪ブレイカーズ","横浜シーガルズ","福岡ハリケーンズ","北海オーロラ"],
+ ["マイ球団","ニューヨーク・タイタンズ","ロサンゼルス・スターズ","シカゴ・レジェンズ","ボストン・アイアンホークス","サンフランシスコ・ゴールド"],
+ ["マイ球団","アース・ガーディアンズ","オーシャンズ","ムーンライト","サンダー・ユナイテッド","グローバル・スターズ"],
+ ["マイ球団","マーキュリー・ランナーズ","ヴィーナス・ブレイズ","マーズ・レッド","ジュピター・ジャイアンツ","サターン・リングス"],
+ ["マイ球団","アンドロメダ・フォックス","オリオン・スターズ","シリウス・ドラゴンズ","プレアデス・ブルー","カシオペア・ナイツ"],
+ ["マイ球団","銀河皇帝軍","超新星フェニックス","ブラックホールズ","コズミック・ドラゴンズ","ネビュラ・レジェンズ"]
+];
+function makeLeagueTeams(level,oldTeams=[]){
+ const names=LEAGUE_TEAMS[Math.max(0,Math.min(LEAGUE_TEAMS.length-1,level-1))];
+ return names.map((name,i)=>({name,wins:i===0?(oldTeams[0]?.wins||0):(oldTeams[i]?.wins||0),losses:i===0?(oldTeams[0]?.losses||0):(oldTeams[i]?.losses||0),...(i===0?{mine:true}:{})}));
+}
+function currentLeague(){return LEAGUES[Math.max(0,Math.min(LEAGUES.length-1,(Number(state.leagueLevel)||1)-1))];}
+function leagueMultiplier(){return currentLeague().multiplier;}
+function income(){let sum=state.roster.filter(p=>p.teamMember).reduce((a,p)=>a+playerIncomeValue(p)*(1+(playerLevel(p)-1)*0.04),0);let base=(120+sum*18)*(1+(state.stadium-1)*.25)*(1+(state.academyLevel-1)*.08)*leagueMultiplier()*0.2;if(Date.now()<state.eventUntil)base*=1+state.eventBonus;return Math.floor(base)}
+function totalPop(){return state.roster.filter(p=>p.teamMember).reduce((a,p)=>a+playerPopValue(p),0)}
+function fansCalc(){return 500+totalPop()*120+(state.stadium-1)*2000}
+function update(){
+ state.fans=fansCalc();
+ document.getElementById("money").textContent=fmt(state.money);
+ document.getElementById("income").textContent=fmt(income());
+ document.getElementById("incomeLarge").textContent=fmt(income())+" / 秒";
+ document.getElementById("fans").textContent=fmtPeople(state.fans);
+ document.getElementById("fansDetail").textContent=fmtPeople(state.fans);
+ document.getElementById("playerCount").textContent=state.roster.length+"人";
+ document.getElementById("teamLevel").textContent="Lv."+Math.max(1,Math.floor((state.roster.length+state.stadium*2+state.academyLevel*3)/5));
+ document.getElementById("academyLevel").textContent="Lv."+state.academyLevel;
+ document.getElementById("developmentPoints").textContent=state.developmentPoints+" pt";
+ const academyMoney=30000*Math.pow(1.65,state.academyLevel-1),academyPts=10+state.academyLevel*4;
+ document.getElementById("academyCost").textContent=fmt(academyMoney)+" + "+academyPts+"pt";
+ document.getElementById("academyButton").disabled=state.money<academyMoney||state.developmentPoints<academyPts;
+ document.getElementById("growthMessage").textContent="アカデミー強化で試合力+"+((state.academyLevel-1)*4)+"%・基本収益ボーナス+"+((state.academyLevel-1)*8)+"%。";
+ const tactic=document.getElementById("tacticSelect");if(tactic)tactic.value=state.tactic;
+ const eventText=Date.now()<state.eventUntil?`開催中：${state.eventName}（残り${Math.ceil((state.eventUntil-Date.now())/1000)}秒）`:"次の試合後にランダムイベントが発生することがあるよ！";
+ document.getElementById("eventMessage").textContent=eventText;
+ renderAchievements();
+ renderMissions();
+ renderTraining();
+ document.getElementById("leagueName").textContent=currentLeague().name;
+ document.getElementById("leagueMultiplier").textContent="×"+leagueMultiplier().toFixed(1);
+ const specialStatus=document.getElementById("specialGachaStatus"),specialButton=document.getElementById("specialGachaButton");
+ if(specialStatus)specialStatus.textContent=state.specialGachaTickets>0?"チケット "+state.specialGachaTickets+"枚（EX選手のみ排出）":"優勝報酬でチケットを獲得";
+ if(specialButton)specialButton.disabled=state.specialGachaTickets<=0;
+ renderPositionBanner();
+ const dashboardDevelopmentPoints=document.getElementById("dashboardDevelopmentPoints");if(dashboardDevelopmentPoints)dashboardDevelopmentPoints.textContent=(state.developmentPoints||0).toLocaleString("ja-JP")+" pt";const premiumCoinCount=document.getElementById("premiumCoinCount");if(premiumCoinCount)premiumCoinCount.textContent=(state.coins||0).toLocaleString("ja-JP");
+ const stadiumLevelEl=document.getElementById("stadiumLevel");if(stadiumLevelEl)stadiumLevelEl.textContent="🏟️ スタジアム Lv."+state.stadium;const stadiumCopy=document.getElementById("stadiumLevelCopy");if(stadiumCopy)stadiumCopy.textContent="🏟️ スタジアム Lv."+state.stadium;
+ document.body.dataset.stadiumTier=String(state.stadium>=9?6:state.stadium>=7?5:state.stadium>=5?4:state.stadium>=3?3:state.stadium>=2?2:1);
+ const stadiumEl=document.querySelector(".stadium");
+ if(stadiumEl){const tier=state.stadium>=9?6:state.stadium>=7?5:state.stadium>=5?4:state.stadium>=3?3:state.stadium>=2?2:1;stadiumEl.className="stadium stadium-"+tier;const names={1:"🏟️ マイ球団スタジアム",2:"🏟️ 改装スタジアム",3:"🌳 グリーンパーク球場",4:"💡 ナイター・ドーム球場",5:"🏆 プレミアムボールパーク",6:"👑 ワールドクラス・スタジアム"};}
+ document.getElementById("nextIncome").textContent="収益ボーナス +"+((state.stadium-1)*25)+"%";
+ document.getElementById("stadiumBar").style.width=(state.stadium%10)*10+"%";
+ document.getElementById("satisfaction").textContent=state.roster.length?Math.min(100,65+Math.floor(totalPop()/15))+"%":"ファン募集中";
+ document.getElementById("collection").textContent="図鑑 "+new Set(state.roster.map(p=>p.id)).size+" / "+rosterPool.length;
+ document.getElementById("capacity").textContent=(5000+(state.stadium-1)*2500).toLocaleString()+"人";
+ document.getElementById("stadiumBonus").textContent="+"+((state.stadium-1)*25)+"%";
+ document.getElementById("upgradeLevel").textContent="レベル "+state.stadium;
+ let cost=upgradeCost();document.getElementById("upgradeDesc").textContent="収容人数 "+(5000+(state.stadium-1)*2500).toLocaleString()+"人 → 次の拡張 "+fmt(cost);
+ document.getElementById("upgradeButton").disabled=state.money<cost;
+ document.getElementById("news").innerHTML=state.news.length?state.news.map(x=>escapeHtml(x)).join("<br>"):"球団設立！未来のスター選手を集めよう。";
+ renderRoster();renderTrade();renderGachaLog();renderLineup();renderBench();updateMatchStatus();renderSeason();
+ const soundButton=document.getElementById("soundToggle");
+ if(soundButton){soundButton.textContent=state.soundEnabled?"🔊 音ON":"🔇 音OFF";soundButton.classList.toggle("on",!!state.soundEnabled);}
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function choose(rates){let x=Math.random()*100,s=0;for(let [r,v] of rates){s+=v;if(x<s)return r}return "N"}
+let gachaBusy=false;
+function limitedBannerActive(){return Date.now()<Number(state.limitedBannerEndAt||0);}
+function renderLimitedBanner(){
+ const featured=document.getElementById("limitedFeatured");
+ if(featured)featured.innerHTML=limitedPlayers.map(p=>`<span class="limited-chip"><b class="rarity-${p.rarity}">${p.rarity}</b> ${escapeHtml(p.name)}</span>`).join("");
+ const timer=document.getElementById("limitedBannerTimer");
+ const one=document.getElementById("limitedPullOne"),ten=document.getElementById("limitedPullTen");
+ const active=limitedBannerActive();
+ if(timer){
+  if(active){const left=Math.max(0,Number(state.limitedBannerEndAt)-Date.now());const d=Math.floor(left/86400000),h=Math.floor(left%86400000/3600000),m=Math.floor(left%3600000/60000),sec=Math.floor(left%60000/1000);timer.textContent=`終了まで ${d}日 ${h}時間 ${m}分 ${sec}秒`;}
+  else timer.textContent="開催終了";
+ }
+ if(one)one.disabled=!active||state.money<250000||gachaBusy;
+ if(ten)ten.disabled=!active||state.money<2500000||gachaBusy;
+}
+function currentPositionBanner(){
+ const hour=Math.floor(Date.now()/3600000);
+ return {position:POSITIONS[hour%POSITIONS.length],nextAt:(hour+1)*3600000};
+}
+function renderPositionBanner(){
+ const info=currentPositionBanner();
+ const pos=document.getElementById("positionBannerPosition");
+ const timer=document.getElementById("positionBannerTimer");
+ const countEl=document.getElementById("positionBannerCount");
+ const one=document.getElementById("positionPullOne"),ten=document.getElementById("positionPullTen");
+ const candidates=rosterPool.filter(p=>(p.mainPosition||p.pos)===info.position&&!p.exclusive);
+ if(pos)pos.textContent="対象ポジション："+info.position;
+ if(timer){const left=Math.max(0,info.nextAt-Date.now());const mm=Math.floor(left/60000),ss=Math.floor(left%60000/1000);timer.textContent=`次の更新まで ${String(mm).padStart(2,"0")}:${String(ss).padStart(2,"0")}`;}
+ if(countEl)countEl.textContent=`対象選手 ${candidates.length}人 · 毎時00分に自動更新`;
+ if(one)one.disabled=state.money<25000||gachaBusy||!candidates.length;
+ if(ten)ten.disabled=state.money<250000||gachaBusy||!candidates.length;
+}
+function pullPosition(count=1){
+ if(gachaBusy)return;
+ const info=currentPositionBanner();
+ const cost=25000*count;
+ if(state.money<cost){alert(`球団資金が足りません。必要：${fmt(cost)}`);return;}
+ state.money-=cost;state.gachaPulls+=count;
+ const results=[];let duplicateCount=0,newCount=0;
+ for(let i=0;i<count;i++){
+  const rarity=choose(ratesCash);
+  let candidates=rosterPool.filter(p=>(p.mainPosition||p.pos)===info.position&&!p.exclusive&&p.rarity===rarity);
+  if(!candidates.length)candidates=rosterPool.filter(p=>(p.mainPosition||p.pos)===info.position&&!p.exclusive);
+  if(!candidates.length){state.money+=cost;alert("このポジションの対象選手がいません。資金を返却しました。");update();return;}
+  const picked={...candidates[Math.floor(Math.random()*candidates.length)]};
+  const owned=state.roster.find(p=>String(p.id)===String(picked.id));
+  if(owned){
+   duplicateCount++;const pointValue={N:1,R:2,SR:5,SSR:12,UR:30,LR:80,TR:140}[picked.rarity]||1;
+   state.developmentPoints+=pointValue;
+   owned.awakeningCopies=(Number(owned.awakeningCopies)||0)+1;
+   const awakenings=autoAwakenPlayer(owned);
+   picked.duplicate=true;picked.pointValue=pointValue;picked.awakeningSuccesses=awakenings;
+   picked.awakeningRank=awakeningRank(owned);picked.awakeningCopies=Number(owned.awakeningCopies)||0;
+   addNews("ポジション限定ガチャ重複："+picked.name+" → 育成ポイント +"+pointValue+"・覚醒素材 +1"+(awakenings.length?"・覚醒成功！":""));
+  }else{
+   newCount++;picked.teamMember=state.roster.filter(p=>p.teamMember).length<70;state.roster.push(picked);
+   addNews("ポジション限定ガチャで "+picked.name+"（"+picked.rarity+"）を獲得！");
+  }
+  results.push(picked);
+  state.gachaLog.unshift(`⚾ ${info.position}限定：${picked.name} [${picked.rarity}]${owned?"（重複・育成ポイント +"+picked.pointValue+"pt）":"（新規）"}`);
+ }
+ state.lastGachaSummary=`${info.position}限定：新規 ${newCount}人 / かぶり ${duplicateCount}人`;
+ state.gachaLog=state.gachaLog.slice(0,30);checkAchievements();update();save();
+ playGachaAnimation(results,count,"position");
+}
+function renderEncyclopedia(){
+ const el=document.getElementById("encyclopediaList");if(!el)return;
+ const search=(document.getElementById("encyclopediaSearch")?.value||"").trim().toLocaleLowerCase("ja");
+ const rarity=document.getElementById("encyclopediaRarity")?.value||"all";
+ const ownedMode=document.getElementById("encyclopediaOwned")?.value||"all";
+ const catalog=[...rosterPool,...limitedPlayers];
+ const owned=new Map(state.roster.map(p=>[String(p.id),p]));
+ const acquired=catalog.filter(p=>owned.has(String(p.id))).length;
+ const progress=document.getElementById("encyclopediaProgress"),percent=document.getElementById("encyclopediaPercent"),bar=document.getElementById("encyclopediaBar"),count=document.getElementById("encyclopediaCount");
+ if(progress)progress.textContent=`獲得 ${acquired} / ${catalog.length}人`;
+ if(percent)percent.textContent=Math.floor(acquired/catalog.length*100)+"%";
+ if(bar)bar.style.width=(acquired/catalog.length*100)+"%";
+ if(count)count.textContent=`収録 ${rosterPool.length}人＋限定${limitedPlayers.length}人`;
+ const rows=catalog.filter(p=>(rarity==="all"||p.rarity===rarity)&&(ownedMode==="all"||(ownedMode==="owned"?owned.has(String(p.id)):!owned.has(String(p.id))))&&(!search||p.name.toLocaleLowerCase("ja").includes(search)));
+ if(!rows.length){el.innerHTML='<div class="notice">条件に一致する選手はいません。</div>';return;}
+ el.innerHTML=rows.map(p=>{
+  const got=owned.get(String(p.id));
+  const shown=got||p;
+  const status=got?`入手済み · Lv.${playerLevel(got)} · 覚醒★${awakeningRank(got)}`:"未入手";
+  return `<div class="encyclopedia-card ${got?"":"unowned"}"><div class="avatar">${portraitHtml(shown)}</div><div class="player-info"><div class="player-name">${escapeHtml(p.name)} <span class="rarity-${p.rarity}">${p.rarity}</span> ${p.limited?'<span class="pill">期間限定</span>':""}</div><div class="player-meta">${escapeHtml(p.pos)} · 人気 ${playerPopValue(shown)} · 収益 ${playerIncomeValue(shown)}</div><div class="encyclopedia-status">${status}</div></div></div>`;
+ }).join("");
+}
+function pullLimited(count=1){
+ if(gachaBusy)return;
+ if(!limitedBannerActive()){alert("期間限定ガチャは終了しました。");renderLimitedBanner();return;}
+ const cost=250000*count;
+ if(state.money<cost){alert(`球団資金が足りません。必要：${fmt(cost)}`);return;}
+ state.money-=cost;state.gachaPulls+=count;
+ const results=[];let duplicateCount=0,newCount=0;
+ for(let i=0;i<count;i++){
+  const roll=Math.random()*100;
+  const rarity=roll<70?"UR":roll<95?"LR":"TR";
+  const candidates=limitedPlayers.filter(p=>p.rarity===rarity);
+  const picked={...candidates[Math.floor(Math.random()*candidates.length)]};
+  const owned=state.roster.find(p=>String(p.id)===String(picked.id));
+  if(owned){
+   duplicateCount++;const pointValue={UR:30,LR:80,TR:140}[picked.rarity]||1;
+   state.developmentPoints+=pointValue;owned.awakeningCopies=(Number(owned.awakeningCopies)||0)+1;
+   const awakenings=autoAwakenPlayer(owned);
+   picked.duplicate=true;picked.pointValue=pointValue;picked.awakeningSuccesses=awakenings;
+   picked.awakeningRank=awakeningRank(owned);picked.awakeningCopies=Number(owned.awakeningCopies)||0;
+   addNews("🌠 限定選手重複："+picked.name+" → 育成ポイント +"+pointValue+"・覚醒素材 +1"+(awakenings.length?"・覚醒成功！":""));
+  }else{
+   newCount++;picked.teamMember=state.roster.filter(p=>p.teamMember).length<70;state.roster.push(picked);
+   addNews("🌠 期間限定選手 "+picked.name+"（"+picked.rarity+"）を獲得！");
+  }
+  results.push(picked);
+  state.gachaLog.unshift(`🌠 ${picked.name} [${picked.rarity}]${owned?"（重複・育成ポイント +"+picked.pointValue+"pt）":"（期間限定）"}`);
+ }
+ state.lastGachaSummary=`限定ガチャ：新規 ${newCount}人 / かぶり ${duplicateCount}人`;
+ state.gachaLog=state.gachaLog.slice(0,30);checkAchievements();update();save();
+ playGachaAnimation(results,count,"limited");
+}
+function pull(type,count=1){
+ if(gachaBusy)return;
+ const cost=type==="coin"?count:(type==="legend"?100000:5000)*count;
+ if(type==="coin"&&state.coins<count){alert(`ガチャコインが足りません。必要：${count}枚`);return}
+ if(type==="cash"&&state.money<cost){alert(`球団資金が足りません。必要：${fmt(cost)}`);return}
+ if(type==="coin")state.coins-=count;else state.money-=cost;
+
+ const rates=type==="coin"?ratesCoin:(type==="legend"?ratesLegend:ratesCash);
+ const results=[];
+ state.gachaPulls+=count;
+ let duplicateCount=0,newCount=0;
+ for(let i=0;i<count;i++){
+  let candidates=rosterPool.filter(p=>p.rarity===choose(rates));
+  if(!candidates.length)candidates=rosterPool;
+  const picked={...candidates[Math.floor(Math.random()*candidates.length)]};
+  const duplicate=state.roster.some(p=>String(p.id)===String(picked.id));
+  const pointValue={N:1,R:2,SR:5,SSR:12,UR:30,LR:80,TR:140}[picked.rarity]||1;
+  if(duplicate){
+   duplicateCount++;
+   state.developmentPoints+=pointValue;
+   const owned=state.roster.find(p=>String(p.id)===String(picked.id));
+   let awakenings=[];
+   if(owned){
+    owned.awakeningCopies=(Number(owned.awakeningCopies)||0)+1;
+    awakenings=autoAwakenPlayer(owned);
+   }
+   picked.duplicate=true;picked.pointValue=pointValue;
+   picked.awakeningSuccesses=awakenings;
+   picked.awakeningRank=owned?awakeningRank(owned):0;
+   picked.awakeningCopies=owned?Number(owned.awakeningCopies)||0:0;
+   addNews("選手重複："+picked.name+" → 育成ポイント +"+pointValue+"・覚醒素材 +1"+(awakenings.length?"・"+awakenings.map(x=>x.name).join("／")+"成功！":""));
+  }else{
+   newCount++;
+   picked.teamMember=state.roster.filter(p=>p.teamMember).length<70;state.roster.push(picked);
+   addNews("ガチャで "+picked.name+"（"+picked.rarity+"）を獲得！");
+  }
+  results.push(picked);
+  state.gachaLog.unshift(`${picked.emoji} ${picked.name} [${picked.rarity}]${duplicate?"（育成ポイント +"+pointValue+"pt）":""}`);
+ }
+ state.lastGachaSummary=`新規 ${newCount}人 / かぶり ${duplicateCount}人`;
+ state.gachaLog=state.gachaLog.slice(0,30);
+ checkAchievements();
+ update();save();
+ playGachaAnimation(results,count,type);
+}
+let gachaPushCount=0;
+let gachaPushTarget=5;
+let gachaPendingReveal=null;
+let gachaPushFallback=null;
+let gachaSkipAction=null;
+let gachaAnimationTimers=[];
+function skipGachaAnimation(){
+ if(!gachaSkipAction)return;
+ const run=gachaSkipAction;gachaSkipAction=null;
+ gachaAnimationTimers.forEach(clearTimeout);gachaAnimationTimers=[];
+ gachaPendingReveal=null;
+ if(gachaPushFallback){clearTimeout(gachaPushFallback);gachaPushFallback=null;}
+ run();
+}
+function pressGachaPush(){
+ if(!gachaPendingReveal)return;
+ gachaPushCount++;
+ const machine=document.getElementById("gachaMachine");
+ const button=document.getElementById("gachaPush");
+ const sub=document.getElementById("stageSub");
+ playGachaSound("push");
+ if(machine){
+  machine.classList.remove("tap-shake");
+  void machine.offsetWidth;
+  machine.classList.add("tap-shake");
+ }
+ if(button){
+  button.textContent=`PUSH!! ${Math.min(gachaPushCount,gachaPushTarget)}/${gachaPushTarget}`;
+  button.style.transform=`scale(${gachaPushCount%2?0.94:1.08})`;
+ }
+ if(gachaPushCount>=gachaPushTarget){
+  clearTimeout(gachaPushFallback);
+  gachaPushFallback=null;
+  if(sub)sub.textContent="連打成功！！運命の結果を発表！！";
+  const reveal=gachaPendingReveal;
+  gachaPendingReveal=null;
+  setTimeout(reveal,220);
+ }else if(sub){
+  sub.textContent=`連打してゲージをためろ！！ あと${gachaPushTarget-gachaPushCount}回！`;
+ }
+}
+function playGachaAnimation(results,count,type){
+ gachaBusy=true;
+ gachaAnimationTimers.forEach(clearTimeout);gachaAnimationTimers=[];
+ const stage=document.getElementById("gachaStage"),machine=document.getElementById("gachaMachine");
+ const title=document.getElementById("stageTitle"),orb=document.getElementById("stageOrb"),sub=document.getElementById("stageSub");
+ const resultsBox=document.getElementById("stageResults"),btn=document.getElementById("stageContinue");
+ const skipBtn=document.getElementById("gachaSkip");
+ const burst=document.getElementById("gachaBurst"),push=document.getElementById("gachaPush");
+ const cutin=document.getElementById("gachaCutin"),cutinRarity=document.getElementById("gachaCutinRarity"),cutinName=document.getElementById("gachaCutinName");
+ if(cutin)cutin.classList.remove("show");
+ stage.classList.remove("show");
+ void stage.offsetWidth;
+ stage.classList.add("show");
+ machine.className="gacha-machine";
+ machine.classList.add(type==="coin"?"type-premium":type==="legend"?"type-legend":type==="special"?"type-ex":"type-normal");
+ resultsBox.innerHTML="";btn.style.display="none";
+ if(skipBtn)skipBtn.style.display="block";
+ burst.style.opacity="0";push.style.display="none";push.textContent="PUSH!! 0/5";
+ const scoutLabel=type==="coin"?"プレミアム":type==="legend"?"レジェンド":type==="special"?"EX確定":type==="position"?"ポジション限定":"通常";
+ title.textContent=type==="special"?"宇宙級・EX確定スカウト!!":`${scoutLabel}スカウト ${count===10?"10連!!":"チャンス!!"}`;
+ orb.textContent=type==="coin"?"🪙":type==="legend"?"👑":type==="special"?"🌌":type==="position"?"🔄":"⚾";
+ sub.textContent=type==="coin"?"金貨が輝く…最高レアへの扉が開くか！？":type==="legend"?"伝説のスカウト演出が始まる…":type==="special"?"宇宙の扉が開く…EX確定！！":type==="position"?"ポジション限定のスカウトが始まる…":"スタジアムにエネルギーをチャージ中…";
+ const order=["N","R","SR","SSR","UR","LR","TR","EX"];
+ const highest=results.reduce((best,p)=>order.indexOf(p.rarity)>order.indexOf(best)?p.rarity:best,"N");
+ playGachaRarityOpenSound(highest);
+ const isHot=["SR","SSR","UR","LR","TR"].includes(highest);
+ const isHigh=["SSR","UR","LR","TR","EX"].includes(highest);
+ const isLow=["N","R","SR"].includes(highest);
+ const reveal=()=>{
+  if(!stage.classList.contains("show"))return;
+  gachaSkipAction=null;
+  if(skipBtn)skipBtn.style.display="none";
+  playGachaSound("reveal",highest);
+  title.textContent=highest==="EX"?"DIVINE EXCLUSIVE!!":highest==="LR"?"MYTHICAL DIAMOND!!":highest==="UR"?"LEGENDARY RAINBOW!!":highest==="SSR"?"GOLDEN JACKPOT!!":highest==="SR"?"SUPER CHANCE!!":"SCOUT RESULT";
+  orb.textContent=highest==="EX"?"🌌":highest==="LR"?"💠":highest==="UR"?"👑":highest==="SSR"?"🏆":highest==="SR"?"🌟":"⚾";
+  sub.textContent=`最高レアリティ：${highest} · ${count}回 / ${state.lastGachaSummary||""}`;
+  machine.classList.remove("push-now");
+  machine.style.filter="";
+  push.style.display="none";
+  resultsBox.innerHTML=results.map((p,index)=>`<div class="gacha-result-card ${p.rarity}" style="animation-delay:${index*70}ms"><div style="display:flex;align-items:center;gap:8px">${`<span class="gacha-portrait">${portraitHtml(p)}</span>`} <span class="pill">${p.rarity}</span></div><div class="name">${escapeHtml(p.name)}${p.duplicate?' <span class="pill">かぶり</span>':""}</div><div class="detail">${p.duplicate?"重複獲得：育成ポイント +"+p.pointValue+"pt · 覚醒素材 +1":escapeHtml(p.pos)+" · 人気 "+p.pop+" · 収益 +"+p.bonus}</div>${p.awakeningSuccesses?.length?`<div class="position-line" style="color:#ffd86b;font-weight:900">✨ 覚醒成功！ ${p.awakeningSuccesses.map(x=>"★"+x.rank+" "+escapeHtml(x.name)).join(" → ")}</div>`:p.duplicate?`<div class="position-line">現在：★${p.awakeningRank||0} · 次の覚醒まであと${awakeningRank(p)>=5?0:Math.max(0,awakeningCopyCost[awakeningRank(p)]-(p.awakeningCopies||0))}人</div>`:""}<div class="position-line">${escapeHtml(aptitudeLabel(p))}</div></div>`).join("");
+  btn.style.display="block";btn.textContent="結果を確認！！";
+  const resultSummary=document.getElementById("gachaResult");
+  if(resultSummary)resultSummary.innerHTML=`<b>${count}回のスカウト結果</b><br>${escapeHtml(state.lastGachaSummary||"")}<br>最高レアリティ：<strong class="rarity-${highest}">${highest}</strong><br>育成ポイント：${state.developmentPoints}pt`;
+  renderGachaLog();
+ };
+
+ if(isLow){
+  machine.classList.add("plain-result");
+  title.textContent="スカウト結果";
+  orb.textContent=highest==="SR"?"🌟":"⚾";
+  sub.textContent="スカウト完了！結果を発表します。";
+  gachaSkipAction=reveal;
+  if(skipBtn)skipBtn.style.display="none";
+  gachaAnimationTimers.push(setTimeout(reveal,520));
+  return;
+ }
+ if(!isHigh){
+  gachaSkipAction=reveal;
+  gachaAnimationTimers.push(setTimeout(reveal,750));
+  return;
+ }
+ const directPeakPath=Math.random()<0.5;
+ playGachaSound("start");
+ gachaSkipAction=reveal;
+ const intro = type==="coin"
+  ? [{t:420,o:"🪙",s:"金貨が回転！プレミアムゲート起動！！",b:"GOLD RUSH!!"},{t:1050,o:"💰",s:"黄金の光が集まる…！！",b:"PREMIUM CHANCE!!"}]
+  : type==="legend"
+  ? [{t:420,o:"👑",s:"伝説の王冠が輝き始めた！！",b:"LEGEND!!"},{t:1050,o:"⚔️",s:"伝説の扉が開く…！！",b:"HERO AWAKEN!!"}]
+  : type==="special"
+  ? [{t:420,o:"🌌",s:"宇宙ゲート展開！EX確定！！",b:"COSMIC!!"},{t:1050,o:"☄️",s:"銀河を超える力が集結！！",b:"EXCLUSIVE!!"}]
+  : [{t:450,o:"⚾",s:"ボール発射！役物が動き出す！！",b:"CHANCE!!"},{t:1050,o:"💥",s:"チャンス到来！？光が集まる！！",b:"CHANCE!!"}];
+ intro.forEach((phase,index)=>gachaAnimationTimers.push(setTimeout(()=>{
+  if(!stage.classList.contains("show"))return;
+  playGachaSound("chance");orb.textContent=phase.o;sub.textContent=phase.s;
+  machine.classList.add("push-now","show-burst");burst.textContent=phase.b;
+ },phase.t)));
+ gachaAnimationTimers.push(setTimeout(()=>{
+  if(!stage.classList.contains("show"))return;
+  playGachaSound(isHot?"heat":"chance");orb.textContent="🔥";
+  if(directPeakPath){
+   playGachaSound("heat");orb.textContent="🌈";title.textContent="限界突破！！";
+   sub.textContent="光が一気に最高潮へ！！";machine.classList.add("rare","show-burst");
+   machine.style.filter="";burst.textContent="最高演出へ直行！！";return;
+  }
+  sub.textContent="……あれ？光が消えた！？";
+  title.textContent="演出終了…？";
+  machine.classList.remove("rare","push-now","show-burst");
+  machine.style.filter="grayscale(1) brightness(.45)";
+  burst.textContent="NO CHANCE…";
+ },1750));
+ gachaAnimationTimers.push(setTimeout(()=>{
+  if(!stage.classList.contains("show")||directPeakPath)return;
+  machine.style.filter="";
+  machine.classList.add("rare","show-burst");
+  playGachaSound("heat");
+  orb.textContent="✨";
+  title.textContent="まだ終わらない！！";
+  sub.textContent="その瞬間――奇跡の光がよみがえる！！";
+  burst.textContent="復活演出！！";
+ },2250));
+ gachaAnimationTimers.push(setTimeout(()=>{
+  if(!stage.classList.contains("show"))return;
+  playGachaSound("push",highest);
+  orb.textContent=highest==="EX"?"🌌":highest==="TR"?"🪽":highest==="LR"?"💠":highest==="UR"?"🌈":highest==="SSR"?"🌟":highest==="SR"?"💫":"⚡";
+  machine.classList.toggle("ur",highest==="UR"||highest==="LR"||highest==="TR"||highest==="EX"); machine.classList.toggle("lr",highest==="LR"||highest==="EX");
+  burst.textContent=highest==="EX"?"神域解放!! EX確定!!":highest==="TR"?"奇跡のTR復活!!":highest==="LR"?"神話級!! ダイヤモンド演出!!":highest==="UR"?"超激アツ!! 虹色フラッシュ!!":highest==="SSR"?"金演出!! SUPER STAR!!":highest==="SR"?"赤熱!! GREAT CHANCE!!":"最終ジャッジ!!";
+  sub.textContent="PUSHボタンを5回連打！！";
+  machine.classList.add("push-now");
+  gachaPushCount=0;gachaPushTarget=5;
+  push.style.display="block";push.textContent="PUSH!! 0/5";
+  gachaPendingReveal=reveal;
+  gachaPushFallback=setTimeout(()=>{
+   if(!gachaPendingReveal)return;
+   gachaPendingReveal=null;
+   sub.textContent="タイムアップ！結果発表！！";
+   reveal();
+  },8000);
+ },2850));
+}
+function closeGachaStage(){
+ playGachaSound("close");
+ gachaPendingReveal=null;
+ if(gachaPushFallback){clearTimeout(gachaPushFallback);gachaPushFallback=null;}
+ document.getElementById("gachaStage").classList.remove("show");
+ const cutin=document.getElementById("gachaCutin");if(cutin)cutin.classList.remove("show");
+ document.getElementById("gachaMachine").className="gacha-machine";
+ document.getElementById("gachaMachine").style.filter="";
+ gachaBusy=false;update();save();
+}
+function renderGachaLog(){const el=document.getElementById("gachaLog");if(!el)return;el.innerHTML=(state.gachaLog||[]).map(escapeHtml).join("<br>")||"獲得履歴はまだありません。"}
+function playerAptitude(p,pos){
+ const grade=p.aptitudes?.[pos] || (p.pos===pos?"◎":"×");
+ return grade;
+}
+const rarityXPValue={N:10,R:25,SR:60,SSR:150,UR:350,LR:800,TR:1400,EX:0};
+function playerLevel(p){return Math.max(1,Number(p.level)||1);}
+const awakeningCopyCost=[1,1,2,2,3];
+const awakeningNames=["未覚醒","初覚醒","超覚醒","極覚醒","神覚醒","完全覚醒"];
+const awakeningAbilityBonus=[0,0.03,0.06,0.10,0.15,0.22];
+function awakeningRank(p){return Math.max(0,Math.min(5,Number(p.awakeningRank)||0));}
+function playerPopValue(p){return (Number(p.pop)||0)+awakeningRank(p)*5;}
+function playerIncomeValue(p){return (Number(p.bonus)||0)*(1+awakeningRank(p)*0.04);}
+function autoAwakenPlayer(p){
+ if(!p)return [];
+ p.awakeningCopies=Math.max(0,Number(p.awakeningCopies)||0);
+ p.awakeningRank=awakeningRank(p);
+ const successes=[];
+ while(p.awakeningRank<5){
+  const need=awakeningCopyCost[p.awakeningRank];
+  if(p.awakeningCopies<need)break;
+  p.awakeningCopies-=need;
+  p.awakeningRank++;
+  successes.push({rank:p.awakeningRank,name:awakeningNames[p.awakeningRank]});
+  addNews("✨ "+p.name+" が"+awakeningNames[p.awakeningRank]+"に自動覚醒！");
+ }
+ return successes;
+}
+
+const rarityTrainingCost={N:5,R:15,SR:30,SSR:60,UR:100,LR:150,TR:220,EX:300};
+function xpToNextLevel(p){return (rarityTrainingCost[p.rarity]||5)*playerLevel(p);}
+function playerStars(p){const lv=playerLevel(p),totalStars=Math.floor(lv/10),rank=Math.min(4,Math.floor(Math.max(0,totalStars-1)/5)),count=totalStars?((totalStars-1)%5)+1:0;const colors=["yellow","red","blue","green","rainbow"],names=["黄","赤","青","緑","虹"];const c=colors[Math.min(4,rank)],n=count;return n?`<span class="star-rank star-${c}" title="${names[Math.min(4,rank)]}の星 ${n}個">${"★".repeat(n)}</span>`:`<span class="muted">☆☆☆☆☆</span>`;}
+function renderTraining(){
+ const xpEl=document.getElementById("trainingXP");if(xpEl)xpEl.textContent=(state.trainingXP||0).toLocaleString("ja-JP")+" XP";
+ const select=document.getElementById("trainingPlayerSelect"),info=document.getElementById("trainingPlayerInfo"),button=document.getElementById("trainPlayerButton");
+ if(select){
+  const old=select.value;
+  select.innerHTML=state.roster.map((p,i)=>`<option value="${i}">${escapeHtml(p.name)} [${p.rarity}] Lv.${playerLevel(p)}</option>`).join("");
+  if(!state.roster.length){select.innerHTML='<option value="">育成できる選手がいません</option>';if(info)info.textContent="選手を獲得すると育成できるよ。";if(button)button.disabled=true;}
+  else{
+   if(old!==""&&Number(old)<state.roster.length)select.value=old;
+   const p=state.roster[Number(select.value)||0],cost=xpToNextLevel(p);
+   if(info)info.innerHTML=`<b>${escapeHtml(p.name)}</b>　Lv.${playerLevel(p)} → Lv.${Math.min(250,playerLevel(p)+1)}<br>${playerStars(p)}<br>必要経験値：${cost} XP<br>1レベルずつ育成`;
+   if(button){button.textContent="選択選手を1レベル育成";button.disabled=state.trainingXP<cost||playerLevel(p)>=250;}
+  }
+ }
+ const bulk=document.getElementById("bulkConvertList");
+ if(bulk)bulk.innerHTML=["N","R","SR","SSR","UR","LR","TR"].map(r=>{
+  const count=state.roster.filter(p=>p.rarity===r&&!p.locked&&!p.teamMember&&!Object.values(state.lineup).some(i=>state.roster[i]===p)).length;
+  return `<div class="row" style="margin:6px 0"><span><b class="rarity-${r}">${r}</b>：${count}人（1人 ${rarityXPValue[r]} XP）</span><button class="gold" ${count===0?"disabled":""} onclick="bulkConvertRarity('${r}')">一括変換</button></div>`;
+ }).join("");
+ const allTargets=state.roster.filter(p=>!p.locked&&!p.teamMember&&(rarityXPValue[p.rarity]||0)>0);
+ const allXP=allTargets.reduce((sum,p)=>sum+(rarityXPValue[p.rarity]||0),0);
+ const status=document.getElementById("bulkConvertAllStatus"),allButton=document.getElementById("bulkConvertAllButton");
+ if(status)status.textContent=`対象 ${allTargets.length}人 ／ 獲得経験値 ${allXP.toLocaleString("ja-JP")} XP（🔒ロック中・チームメンバー・EXは対象外）`;
+ if(allButton)allButton.disabled=!allTargets.length;
+}
+function levelUpPlayer(index){
+ const p=state.roster[Number(index)];if(!p)return;
+ if(playerLevel(p)>=250){alert("この選手は最大レベルだよ！");return;}
+ const cost=xpToNextLevel(p);
+ if(state.trainingXP<cost){alert("経験値が足りないよ！");return;}
+ const popGain={N:1,R:2,SR:3,SSR:4,UR:5,LR:6,TR:7,EX:8}[p.rarity]||1;
+ const incomeGain=1;
+ state.trainingXP-=cost;p.level=playerLevel(p)+1;
+ p.pop=(Number(p.pop)||0)+popGain;
+ p.bonus=(Number(p.bonus)||0)+incomeGain;
+ addNews("🌱 "+p.name+" がLv."+p.level+"に成長！（人気+"+popGain+"・収益+"+incomeGain+"）");
+ update();save();renderRoster();renderLineup();renderBench();renderTraining();updateMatchStatus();
+ alert(`${p.name} が Lv.${p.level} にレベルアップ！\n人気 +${popGain}\n収益 +${incomeGain}`);
+}
+function trainSelectedPlayer(){
+ const select=document.getElementById("trainingPlayerSelect");
+ if(select)levelUpPlayer(select.value);
+}
+function bulkConvertRarity(rarity){
+ const value=rarityXPValue[rarity];if(!value)return;
+ const lineupIndexes=new Set(Object.values(state.lineup).map(Number));
+ const targets=state.roster.map((p,i)=>({p,i})).filter(x=>x.p.rarity===rarity&&!x.p.locked&&!x.p.teamMember&&!lineupIndexes.has(x.i));
+ if(!targets.length){alert("変換できる選手がいないよ。スタメンから外してね。");return;}
+ askConfirm(rarity+"の選手"+targets.length+"人を経験値"+(targets.length*value)+" XPに変換するよ。選手は所属からいなくなります。",()=>convertTargets(rarity,targets,value));
+}
+function bulkConvertAllNonMembers(){
+ const targets=state.roster.map((p,i)=>({p,i})).filter(x=>!x.p.locked&&!x.p.teamMember&&(rarityXPValue[x.p.rarity]||0)>0);
+ if(!targets.length){alert("変換できるチームメンバー以外の選手がいないよ。");return;}
+ const total=targets.reduce((sum,x)=>sum+(rarityXPValue[x.p.rarity]||0),0);
+ askConfirm(`チームメンバー以外の選手 ${targets.length}人を一括変換して、${total.toLocaleString("ja-JP")} XPを獲得するよ。EXは経験値0のため残します。`,()=>{
+  const removeIndexes=new Set(targets.map(x=>x.i));
+  state.trainingXP+=total;
+  state.roster=state.roster.filter((p,i)=>!removeIndexes.has(i));
+  const next={};for(const [pos,oldIndex] of Object.entries(state.lineup||{})){if(!removeIndexes.has(Number(oldIndex)))next[pos]=Number(oldIndex)-[...removeIndexes].filter(i=>i<Number(oldIndex)).length;}
+  state.lineup=next;
+  const removedIds=new Set(targets.map(x=>String(x.p.id)));state.bench=(state.bench||[]).filter(id=>!removedIds.has(String(id)));
+  addNews("📚 チームメンバー以外の選手"+targets.length+"人を一括変換！経験値+"+total+" XP");
+  update();save();renderRoster();renderLineup();renderBench();renderTraining();updateMatchStatus();
+ });
+}
+function convertTargets(rarity,targets,value){
+ const removeIndexes=new Set(targets.map(x=>x.i));
+ state.trainingXP+=targets.length*value;
+ const removedIds=new Set(targets.map(x=>String(x.p.id)));state.bench=(state.bench||[]).filter(id=>!removedIds.has(String(id)));
+ state.roster=state.roster.filter((p,i)=>!removeIndexes.has(i));
+ const next={};for(const [pos,oldIndex] of Object.entries(state.lineup)){if(!removeIndexes.has(Number(oldIndex)))next[pos]=Number(oldIndex)-[...removeIndexes].filter(i=>i<Number(oldIndex)).length;}
+ state.lineup=next;
+ addNews("📚 "+rarity+"選手"+targets.length+"人を一括変換！経験値+"+(targets.length*value)+" XP");
+ update();save();renderLineup();renderBench();renderTraining();updateMatchStatus();
+}
+function renderTeamMemberLineup(){
+ const el=document.getElementById("teamMemberLineupList");if(!el)return;
+ const members=state.roster.filter(p=>p.teamMember);
+ const starterIds=new Set(Object.values(state.lineup||{}).map(i=>String(state.roster[i]?.id||"")));
+ const benchIds=new Set((state.bench||[]).map(String));
+ el.innerHTML=members.length?members.map(p=>{
+  const role=starterIds.has(String(p.id))?"スタメン":benchIds.has(String(p.id))?"ベンチ":"控え";
+  const roleClass=role==="スタメン"?"starter":role==="ベンチ"?"bench":"reserve";
+  const cardClass=role==="スタメン"?"role-starter":role==="ベンチ"?"role-bench":"role-reserve";
+  return `<div class="team-member-chip ${cardClass}"><div class="mini-face">${portraitHtml(p)}</div><div class="mini-info"><b>${escapeHtml(p.name)}</b><span>${p.rarity} · Lv.${playerLevel(p)}</span><span class="member-role ${roleClass}">${role}</span></div></div>`;
+ }).join(""):'<div class="notice">チームメンバーがいません。自動登録ボタンを押してね。</div>';
+}
+function renderLineup(){
+ const el=document.getElementById("lineupList");if(!el)return;
+ renderTeamMemberLineup();
+ if(el.contains(document.activeElement)&&document.activeElement.tagName==="SELECT")return;
+ const places={
+  "左翼手":{x:18,y:30},"中堅手":{x:50,y:13},"右翼手":{x:82,y:30},
+  "遊撃手":{x:36,y:48},"二塁手":{x:64,y:48},
+  "三塁手":{x:22,y:69},"投手":{x:50,y:63},"一塁手":{x:78,y:69},"捕手":{x:50,y:89}
+ };
+ const aptitudeOrder={"◎":0,"○":1,"△":2,"×":3};
+ el.innerHTML=POSITIONS.map(pos=>{
+  const chosen=state.lineup[pos]??"",pt=places[pos]||{x:50,y:50};
+  const sorted=state.roster.map((p,i)=>({p,i,grade:playerAptitude(p,pos)})).filter(x=>x.p.teamMember)
+   .sort((a,b)=>(aptitudeOrder[a.grade]??4)-(aptitudeOrder[b.grade]??4)
+    ||({EX:8,TR:7,LR:6,UR:5,SSR:4,SR:3,R:2,N:1}[b.p.rarity]||0)-({EX:8,TR:7,LR:6,UR:5,SSR:4,SR:3,R:2,N:1}[a.p.rarity]||0)||b.p.pop-a.p.pop);
+  const options=sorted.map(({p,i,grade})=>`<option value="${i}" ${String(chosen)===String(i)?"selected":""}>${escapeHtml(p.name)} [${p.rarity}] ${grade}</option>`).join("");
+  const player=chosen!==""?state.roster[Number(chosen)]:null,grade=player?playerAptitude(player,pos):"";
+  const cls={"◎":"apt-main","○":"apt-sub","△":"apt-limited","×":"apt-none"}[grade]||"";
+  return `<div class="field-position ${cls}" style="left:${pt.x}%;top:${pt.y}%"><strong>${pos}</strong>${player?`<div class="field-face">${portraitHtml(player)}</div>`:`<div class="field-face empty-face">⚾</div>`}<select data-position="${pos}" onchange="setLineup('${pos}',this.value)"><option value="">未配置</option>${options}</select><span class="aptitude-badge ${cls}">${player?escapeHtml(player.name)+" · "+grade:"⚾ 空席"}</span></div>`;
+ }).join("");
+}
+function renderBench(){
+ const el=document.getElementById("benchList");if(!el)return;
+ const starters=new Set(Object.values(state.lineup).map(i=>String(state.roster[i]?.id||"")));
+ state.bench=(state.bench||[]).map(String).filter((id,i,a)=>!starters.has(id)&&a.indexOf(id)===i&&state.roster.some(p=>String(p.id)===id)).slice(0,5);
+ const available=state.roster.filter(p=>p.teamMember&&!starters.has(String(p.id)));
+ const rows=Array.from({length:5},(_,slot)=>{
+  const selected=state.bench[slot]||"";
+  const opts=available.map(p=>`<option value="${escapeHtml(String(p.id))}" ${String(p.id)===selected?"selected":""}>${escapeHtml(p.name)} [${p.rarity}] Lv.${playerLevel(p)}</option>`).join("");
+  const player=selected?state.roster.find(p=>String(p.id)===selected):null;
+  return `<div class="bench-row"><div class="bench-rank">${slot+1}</div><div class="bench-face">${player?portraitHtml(player):'<span style="display:grid;place-items:center;height:100%;font-size:22px">⚾</span>'}</div><select aria-label="ベンチ${slot+1}人目" onchange="setBenchSlot(${slot},this.value)"><option value="">未登録</option>${opts}</select></div>`;
+ }).join("");
+ el.innerHTML=rows+`<div class="muted" style="font-size:11px;margin-top:6px">登録中：${state.bench.length}/5人</div>`;
+}
+function setBenchSlot(slot,id){
+ const next=(state.bench||[]).map(String);next[slot]=String(id||"");
+ state.bench=next.filter((v,i,a)=>v&&a.indexOf(v)===i).slice(0,5);
+ renderBench();updateMatchStatus();save();
+}
+function toggleBench(id,checked){
+ if(checked){if(state.bench.length>=5){alert("ベンチは最大5人までだよ！");renderBench();return;}if(!state.bench.includes(String(id)))state.bench.push(String(id));}
+ else state.bench=state.bench.filter(x=>x!==String(id));
+ save();updateMatchStatus();renderBench();
+}
+function lineupPlayerScore(p,pos){
+ const apt=playerAptitude(p,pos),aptScore={"◎":1,"○":0.78,"△":0.52,"×":0.18}[apt]||0.18;
+ const rarityScore={N:0.12,R:0.22,SR:0.34,SSR:0.46,UR:0.58,LR:0.72,TR:0.82,EX:0.9}[p.rarity]||0.1;
+ const tacticBoost=state.tactic==="power"?(["一塁手","三塁手","左翼手","右翼手"].includes(pos)?0.08:0):state.tactic==="speed"?(["二塁手","遊撃手","中堅手"].includes(pos)?0.08:0):state.tactic==="defense"?(["投手","捕手","遊撃手","中堅手"].includes(pos)?0.08:0):0;
+ const abilityIds=Array.isArray(p.specialAbilitiesOwned)&&p.specialAbilitiesOwned.length?p.specialAbilitiesOwned:[p.specialAbility].filter(Boolean);
+ const abilityBoost=abilityIds.reduce((total,id)=>{const ability=specialAbilities.find(a=>a.id===id);if(!ability)return total;const applies=ability.effect==="all"||ability.effect==="team"||(ability.effect==="pitching"&&pos==="投手")||(ability.effect==="batting"&&pos!=="投手")||(ability.effect==="fielding"&&["捕手","一塁手","二塁手","三塁手","遊撃手","中堅手"].includes(pos))||(ability.effect==="running"&&["二塁手","遊撃手","中堅手","左翼手","右翼手"].includes(pos));return total+(applies?ability.bonus:0);},0);
+ return (aptScore*0.65+rarityScore*0.35+Math.min(playerPopValue(p),260)/260*0.15+tacticBoost+(state.academyLevel-1)*0.012)*(1+awakeningAbilityBonus[awakeningRank(p)]+abilityBoost);
+}
+function autoBuildEntireTeam(){
+ if(!state.roster.length){alert("先にガチャで選手を獲得してね！");return;}
+ // 人気と収益をそれぞれ roster 内で正規化し、片方の数値の大きさに偏らない50:50評価にする
+ const metrics=state.roster.map(p=>({
+  p,
+  popularity:Math.max(0,playerPopValue(p)),
+  revenue:Math.max(0,playerIncomeValue(p))*(1+(playerLevel(p)-1)*0.04)
+ }));
+ const maxPop=Math.max(1,...metrics.map(x=>x.popularity));
+ const maxRevenue=Math.max(1,...metrics.map(x=>x.revenue));
+ const ranked=metrics.map((x,i)=>({
+  p:x.p,i,
+  popScore:x.popularity/maxPop,
+  revenueScore:x.revenue/maxRevenue,
+  score:(x.popularity/maxPop)*0.5+(x.revenue/maxRevenue)*0.5
+ })).sort((a,b)=>b.score-a.score||b.popScore-a.popScore||b.revenueScore-a.revenueScore);
+ const chosen=new Set(ranked.slice(0,70).map(x=>String(x.p.id)));
+ state.roster.forEach(p=>p.teamMember=chosen.has(String(p.id)));
+ const edges=[];
+ state.roster.forEach((p,i)=>{if(!p.teamMember)return;POSITIONS.forEach((pos,j)=>edges.push({i,pos,j,score:lineupPlayerScore(p,pos)}));});
+ edges.sort((a,b)=>b.score-a.score);
+ const usedPlayers=new Set(),usedPositions=new Set(),next={};
+ for(const e of edges){if(usedPlayers.has(e.i)||usedPositions.has(e.pos))continue;next[e.pos]=e.i;usedPlayers.add(e.i);usedPositions.add(e.pos);if(usedPositions.size===POSITIONS.length)break;}
+ state.lineup=next;
+ const starterIds=new Set(Object.values(next).map(i=>String(state.roster[i]?.id||"")));
+ state.bench=state.roster.filter(p=>p.teamMember&&!starterIds.has(String(p.id)))
+  .sort((a,b)=>lineupPlayerScore(b,"投手")-lineupPlayerScore(a,"投手")).slice(0,5).map(p=>String(p.id));
+ addNews("📊 人気・収益を50:50で評価してチーム全体を自動編成！");
+ save();update();renderRoster();renderLineup();renderBench();updateMatchStatus();
+ alert("総合評価による全自動編成が完了！人気と収益をそれぞれ50%で評価してチームメンバーを選び、スタメン9人・ベンチ5人も編成したよ！");
+}
+function autoSetLineup(){
+ if(!state.roster.length){alert("先にガチャで選手を獲得してね！");return;}
+ const edges=[];
+ state.roster.forEach((p,i)=>{if(!p.teamMember)return;POSITIONS.forEach((pos,j)=>edges.push({i,pos,j,score:lineupPlayerScore(p,pos)}));});
+ edges.sort((a,b)=>b.score-a.score);
+ const usedPlayers=new Set(),usedPositions=new Set(),next={};
+ for(const e of edges){if(usedPlayers.has(e.i)||usedPositions.has(e.pos))continue;next[e.pos]=e.i;usedPlayers.add(e.i);usedPositions.add(e.pos);if(usedPositions.size===POSITIONS.length)break;}
+ state.lineup=next;
+ const starterIds=new Set(Object.values(next).map(i=>String(state.roster[i]?.id||"")));
+ state.bench=state.roster.filter(p=>p.teamMember&&!starterIds.has(String(p.id)))
+  .sort((a,b)=>lineupPlayerScore(b,"投手")-lineupPlayerScore(a,"投手"))
+  .slice(0,5).map(p=>String(p.id));
+ save();renderLineup();renderBench();updateMatchStatus();
+ const strength=lineupStrength();addNews("勝率重視でスタメン・ベンチを自動編成（目安勝率 "+strength.chance+"%）");save();alert("スタメン9人とベンチ5人を自動編成したよ！このあと手動で自由に変更できるよ。");
+}
+function setLineup(pos,value){
+ if(value===""){delete state.lineup[pos];}
+ else{
+  state.lineup[pos]=Number(value);
+  const chosen=state.roster[Number(value)];
+  if(chosen)state.bench=(state.bench||[]).filter(id=>String(id)!==String(chosen.id));
+ }
+ save();renderLineup();renderBench();updateMatchStatus();
+}
+function saveLineup(){
+ const selects=[...document.querySelectorAll("#lineupList select")];
+ const used=new Set();
+ for(const s of selects){
+  if(s.value==="")continue;
+  if(used.has(s.value)){alert("同じ選手を複数のポジションに配置できません。");return;}
+  used.add(s.value);
+ }
+ state.lineup={};
+ selects.forEach(s=>{if(s.value!=="")state.lineup[s.dataset.position]=Number(s.value);});
+ const starterIds=new Set(Object.values(state.lineup).map(i=>String(state.roster[i]?.id||"")));state.bench=(state.bench||[]).filter(id=>!starterIds.has(String(id)));
+ save();renderLineup();renderBench();updateMatchStatus();alert("スタメンを保存したよ！");
+}
+function lineupStrength(){
+ let used=new Set(),count=0,score=0;
+ for(const pos of POSITIONS){
+  const idx=state.lineup[pos];
+  if(idx===undefined||!state.roster[idx]||used.has(String(idx)))continue;
+  used.add(String(idx));count++;
+  const p=state.roster[idx],apt=playerAptitude(p,pos);
+  const aptScore={"◎":1,"○":0.78,"△":0.52,"×":0.18}[apt]||0.18;
+  const rarityScore={N:0.12,R:0.22,SR:0.34,SSR:0.46,UR:0.58,LR:0.72,TR:0.82,EX:0.9}[p.rarity]||0.1;
+  score+=aptScore*0.65+rarityScore*0.35+Math.min(playerPopValue(p),260)/260*0.15+(playerLevel(p)-1)*0.018;
+ }
+ const starterIds=new Set(Object.values(state.lineup).map(i=>String(state.roster[i]?.id||"")));
+ const benchPlayers=(state.bench||[]).map(id=>state.roster.find(p=>String(p.id)===String(id))).filter(p=>p&&!starterIds.has(String(p.id)));
+ const benchScore=benchPlayers.reduce((a,p)=>a+({N:.008,R:.012,SR:.018,SSR:.024,UR:.03,LR:.036,TR:.04,EX:.045}[p.rarity]||.008)+Math.min(250,playerPopValue(p))/250*.008+(playerLevel(p)-1)*.0008,0);
+ const completeness=count/9,normalized=count?score/count:0;
+ const chance=Math.max(5,Math.min(95,Math.round((0.18+normalized*0.52+completeness*0.2+benchScore)*100)+(state.academyLevel-1)*2));
+ return {count,chance,benchCount:benchPlayers.length};
+}
+function updateMatchStatus(){
+ const result=document.getElementById("matchResultTop");
+ const chance=document.getElementById("winChance");
+ const cooldown=document.getElementById("matchCooldown");
+ const button=document.getElementById("playMatchButton");
+ const message=document.getElementById("matchMessage");
+ if(!result)return;
+ const s=lineupStrength();
+ chance.textContent=s.chance+"%（"+s.count+"/9人＋ベンチ"+(s.benchCount||0)+"人）";
+ const remaining=Math.max(0,Math.ceil((state.nextMatchAt-Date.now())/1000));
+ cooldown.textContent=remaining>0?remaining+"秒後":"挑戦可能";
+ button.disabled=remaining>0||s.count===0;
+ const homeScore=document.getElementById("scoreHomeTop");
+ const awayScore=document.getElementById("scoreAwayTop");
+ const boardCount=document.getElementById("scoreboardCount");
+ if(homeScore&&awayScore&&boardCount){
+  let shownHome=0,shownAway=0;
+  for(let inning=0;inning<9;inning++){
+   const h=document.getElementById("homeIn"+(inning+1));
+   const a=document.getElementById("awayIn"+(inning+1));
+   const awayShown=state.awayVisibleInnings>inning;
+   const homeShown=state.homeVisibleInnings>inning;
+   const hv=homeShown?(state.homeInnings[inning]??0):"－";
+   const av=awayShown?(state.awayInnings[inning]??0):"－";
+   if(h)h.textContent=hv;
+   if(a)a.textContent=av;
+   if(homeShown)shownHome+=hv;
+   if(awayShown)shownAway+=av;
+  }
+  homeScore.textContent=state.homeInnings.length?shownHome:"－";
+  awayScore.textContent=state.awayInnings.length?shownAway:"－";
+  boardCount.textContent=!state.matchCount?"試合前":state.matchInProgress?("第"+state.matchCount+"試合・"+state.currentInning+"回 "+(state.currentHalf==="top"?"表の攻撃":"裏の攻撃")):("第"+state.matchCount+"試合・9回終了");
+ }
+ if(state.lastMatchResult){
+  result.textContent=state.lastMatchResult;
+  result.className="match-result-top "+(state.lastMatchResult.includes("勝利")?"win":"lose");
+ }else{
+  result.textContent="⚾ 試合結果：まだ試合なし";
+  result.className="match-result-top";
+ }
+ if(state.matchInProgress)message.textContent="試合進行中！スコアボードに1回ずつ表示中…";
+ else if(remaining>0)message.textContent="次の試合まで "+remaining+" 秒。";
+ else if(s.count===0)message.textContent="まずはスタメンに選手を配置しよう。";
+ else message.textContent="勝率目安 "+s.chance+"%。試合は10秒ごとに自動開始。勝利すると5秒間収益2倍！";
+}
+function distributeRuns(total){
+ const innings=Array(9).fill(0);
+ for(let run=0;run<total;run++)innings[Math.floor(Math.random()*9)]++;
+ return innings;
+}
+function revealHalf(matchNumber,inningIndex,half){
+ if(!state.matchInProgress || state.matchCount!==matchNumber)return;
+ state.currentInning=inningIndex+1;
+ state.currentHalf=half;
+ if(half==="top"){
+  state.awayVisibleInnings=inningIndex+1;
+  if((state.awayInnings[inningIndex]||0)>0)playStadiumSound("score");
+ }else{
+  state.homeVisibleInnings=inningIndex+1;
+  if((state.homeInnings[inningIndex]||0)>0)playStadiumSound("score");
+ }
+ updateMatchStatus();save();
+ setTimeout(()=>{
+  if(half==="top"){
+   revealHalf(matchNumber,inningIndex,"bottom");
+  }else if(inningIndex<8){
+   revealHalf(matchNumber,inningIndex+1,"top");
+  }else{
+   finishMatch(matchNumber);
+  }
+ },650);
+}
+function seasonRankings(){
+ return [...state.season.teams].sort((a,b)=>b.wins-a.wins||a.losses-b.losses||a.name.localeCompare(b.name));
+}
+function renderSeason(){
+ const s=state.season,rankings=seasonRankings();
+ // 旧セーブで試合数だけ50に達して終了フラグが保存されていない場合を補正
+ if(s.played>=30 && !state.seasonOver){
+  state.seasonOver=true;
+  state.seasonStarted=false;
+  state.awaitingSeasonStart=false;
+  const recoveredRank=rankings.findIndex(t=>t.mine)+1;
+  if(recoveredRank!==1){
+   state.leagueOutcome=recoveredRank<=3?"stay":"relegated";
+   if(recoveredRank>=4)state.leagueLevel=Math.max(1,state.leagueLevel-1);
+   prepareSameLeagueSeason();
+  }else{
+   state.lastMatchResult="🏆 シーズン1位！プレーオフ進出！";
+   addNews("🏆 シーズン1位！プレーオフ進出！");
+  }
+ }
+ const startButton=document.getElementById("startSeasonButton"),startMessage=document.getElementById("seasonStartMessage");
+ const playoffState=state.playoff||{played:0};
+ // 昇格直後・旧セーブデータでも開始ボタンを必ず復元する
+ const pendingLeagueStart=state.leagueLevel>1 && s.played===0 && !state.seasonOver && (playoffState.played||0)===0;
+ if(pendingLeagueStart)state.awaitingSeasonStart=true;
+ const showStart=!!state.awaitingSeasonStart || pendingLeagueStart;
+ const recoverButton=document.getElementById("recoverPromotionButton");
+ const stuckAfterChampionship=!!(playoffState.wins>=2 && playoffState.done && state.seasonOver);
+ if(recoverButton)recoverButton.style.display=stuckAfterChampionship?"block":"none";
+ if(startButton){startButton.style.display=showStart?"block":"none";startButton.disabled=false;}
+ if(startMessage)startMessage.textContent=showStart?"新リーグの準備完了！下のボタンを押して開幕しよう。":(state.seasonStarted?"シーズン進行中。試合は自動で行われます。":"シーズン開始待ち");
+ const progress=document.getElementById("seasonProgress"),bar=document.getElementById("seasonBar");
+ const rank=document.getElementById("seasonRank"),record=document.getElementById("seasonRecord");
+ const list=document.getElementById("seasonStandings"),message=document.getElementById("seasonMessage");
+ const previous=document.getElementById("previousSeasonSummary");
+ if(previous){previous.style.display=(state.previousSeasonSummary||state.previousSeasonAwards)?"block":"none";previous.textContent=[state.previousSeasonSummary,state.previousSeasonAwards].filter(Boolean).join("\\n");}
+ if(!progress)return;
+ const played=Math.min(30,s.played);
+ progress.textContent=played+" / 30試合";
+ bar.style.width=(played/30*100)+"%";
+ rank.textContent=(rankings.findIndex(t=>t.mine)+1)+"位 / 6球団";
+ record.textContent=s.wins+"勝 "+s.losses+"敗";
+ list.innerHTML=rankings.map((t,i)=>`<div class="season-row ${t.mine?"mine":""}"><b>${i+1}位</b><span>${escapeHtml(t.name)} ${t.mine?"★":""}</span><span class="record">${t.wins}勝 ${t.losses}敗</span></div>`).join("");
+ const playoff=state.playoff||{played:0,wins:0,losses:0,done:false};
+ const playoffButton=document.getElementById("playoffButton"),playoffRecord=document.getElementById("playoffRecord"),playoffMessage=document.getElementById("playoffMessage");
+ if(playoffRecord)playoffRecord.textContent=playoff.done?"終了："+playoff.wins+"勝"+playoff.losses+"敗":(state.seasonOver?"進出可能："+playoff.wins+"勝"+playoff.losses+"敗":"未開放");
+ if(playoffButton)playoffButton.disabled=!state.seasonOver||playoff.done||(rankings.findIndex(t=>t.mine)+1)!==1;
+ if(playoffMessage)playoffMessage.textContent=!state.seasonOver?"30試合終了後、1位のみプレーオフ進出。2・3位は残留、4位以下は1リーグ降格。":(rankings.findIndex(t=>t.mine)+1)!==1?"1位ではないためプレーオフ進出なし。":"4勝先取で日本一！";
+ if(state.seasonOver){
+  const r=rankings.findIndex(t=>t.mine)+1;
+  message.textContent=r===1?"シーズン1位！プレーオフで優勝すれば昇格！":(r<=3?"シーズン"+r+"位！現在のリーグに残留。":"シーズン"+r+"位。1つ下のリーグに降格しました。");
+ }else message.textContent="上位4位以内でシーズン続行！最終順位が5〜6位だとゲームオーバー。";
+}
+function prepareSameLeagueSeason(){
+ const level=state.leagueLevel;
+ state.season={played:0,wins:0,losses:0,teams:makeLeagueTeams(level)};
+ state.seasonStats={};
+ state.seasonOver=false;state.seasonStarted=false;state.awaitingSeasonStart=true;
+ state.playoff={played:0,wins:0,losses:0,done:false};
+ state.nextMatchAt=Date.now()+10000;
+}
+function startNextSeason(){
+ if(state.seasonOver){alert("前シーズンが終了しています。");return;}
+ const playoffState=state.playoff||{played:0};
+ const inferredPending=state.leagueLevel>1 && state.season.played===0 && (playoffState.played||0)===0;
+ if(!state.awaitingSeasonStart && !inferredPending){
+  if(state.seasonStarted){alert("シーズンはすでに進行中だよ。");return;}
+  alert("今は新シーズンを開始できないよ。");return;
+ }
+ state.awaitingSeasonStart=false;
+ state.seasonStarted=true;
+ state.seasonOver=false;
+ state.nextMatchAt=Date.now()+1000;
+ addNews("⚾ 第"+state.leagueLevel+"リーグの新シーズン開幕！");
+ update();save();
+}
+function recordSeasonGame(win){
+ const s=state.season;if(state.seasonOver||s.played>=30)return;
+ recordPlayerSeasonStats();
+ s.played++;
+ if(win){s.wins++;s.teams[0].wins++;s.teams[0].losses+=0;}
+ else{s.losses++;s.teams[0].losses++;}
+ // Rival clubs play a simulated fixture each user match to keep the table moving.
+ for(let i=1;i<s.teams.length;i++){
+  if(Math.random()<0.5)s.teams[i].wins++;else s.teams[i].losses++;
+ }
+ if(s.played>=30){
+  state.seasonOver=true;
+  awardSeasonTitles();
+  const rankings=seasonRankings();
+  const rank=rankings.findIndex(t=>t.mine)+1;
+  state.previousSeasonSummary="前シーズン結果："+rank+"位 ／ "+s.wins+"勝 "+s.losses+"敗\n"+rankings.map((t,i)=>(i+1)+"位 "+t.name+" "+t.wins+"勝"+t.losses+"敗").join("　｜　");
+  if(rank===1){
+   state.lastMatchResult="🏆 シーズン1位！プレーオフ進出！";
+   addNews(state.lastMatchResult+" 4勝先取で優勝すれば次のリーグへ昇格！");
+  }else if(rank===2||rank===3){
+   state.lastMatchResult="⚾ シーズン"+rank+"位。リーグ残留！";
+   addNews(state.lastMatchResult+" 次シーズンも同じリーグで挑戦。");
+   state.leagueOutcome="stay";
+   prepareSameLeagueSeason();
+  }else{
+   state.lastMatchResult="⬇️ シーズン"+rank+"位。1つ下のリーグへ降格。";
+   state.leagueOutcome="relegated";
+   state.leagueLevel=Math.max(1,state.leagueLevel-1);
+   addNews(state.lastMatchResult);
+   prepareSameLeagueSeason();
+  }
+ }
+ renderSeason();save();
+}
+function finishMatch(matchNumber){
+ if(!state.matchInProgress || state.matchCount!==matchNumber)return;
+ state.matchInProgress=false;
+ state.lastHomeScore=state.homeInnings.reduce((a,b)=>a+b,0);
+ state.lastAwayScore=state.awayInnings.reduce((a,b)=>a+b,0);
+ const win=state.lastHomeScore>state.lastAwayScore;
+ recordSeasonGame(win);
+ triggerRandomEvent();
+ checkAchievements();
+ if(win){
+  state.doubleIncomeUntil=Date.now()+5000;
+  state.lastMatchResult="🏆 試合結果：勝利！5秒間収益2倍";
+  addNews("第"+matchNumber+"試合に勝利！ "+state.lastHomeScore+"-"+state.lastAwayScore+" ／5秒間、収益が2倍！");
+  playStadiumSound("win");
+ }else{
+  state.lastMatchResult="⚾ 試合結果：敗北…次こそ勝とう！";
+  addNews("第"+matchNumber+"試合に敗北。 "+state.lastHomeScore+"-"+state.lastAwayScore+" ／10秒後に次の試合！");
+  playStadiumSound("lose");
+ }
+ update();save();
+}
+let gameAudioContext=null;
+function ensureGameAudio(){
+ const AC=window.AudioContext||window.webkitAudioContext;
+ if(!AC)return null;
+ if(!gameAudioContext)gameAudioContext=new AC();
+ if(gameAudioContext.state==="suspended")gameAudioContext.resume();
+ return gameAudioContext;
+}
+function toggleGameSound(){
+ state.soundEnabled=!state.soundEnabled;
+ if(state.soundEnabled){
+  ensureGameAudio();
+  playStadiumSound("toggle");
+ }
+ const b=document.getElementById("soundToggle");
+ if(b){b.textContent=state.soundEnabled?"🔊 音ON":"🔇 音OFF";b.classList.toggle("on",state.soundEnabled);}
+ save();
+}
+function playGachaSound(kind,rarity="N"){
+ if(!state.soundEnabled)return;
+ const ctx=ensureGameAudio();if(!ctx)return;
+ const now=ctx.currentTime;
+ const tone=(freq,duration,volume,type="sine",delay=0,endFreq=null)=>{
+  const osc=ctx.createOscillator(),gain=ctx.createGain();
+  osc.type=type;
+  osc.frequency.setValueAtTime(freq,now+delay);
+  if(endFreq!==null)osc.frequency.exponentialRampToValueAtTime(endFreq,now+delay+duration);
+  gain.gain.setValueAtTime(0.0001,now+delay);
+  gain.gain.exponentialRampToValueAtTime(volume,now+delay+0.012);
+  gain.gain.exponentialRampToValueAtTime(0.0001,now+delay+duration);
+  osc.connect(gain);gain.connect(ctx.destination);
+  osc.start(now+delay);osc.stop(now+delay+duration+0.03);
+ };
+ const chord=(notes,spacing=0.045,duration=0.22,volume=0.055)=>{
+  notes.forEach((f,i)=>tone(f,duration,volume,"triangle",i*spacing));
+ };
+ if(kind==="start"){
+  // Machine start-up: rising electronic sweep and spinning ticks.
+  tone(180,0.75,0.07,"sawtooth",0,760);
+  [0,1,2,3,4,5].forEach(i=>tone(950+(i%2)*180,0.055,0.025,"square",i*0.105));
+ }else if(kind==="chance"){
+  chord([660,880,1100],0.055,0.24,0.045);
+  tone(440,0.32,0.035,"sine",0.18,880);
+ }else if(kind==="heat"){
+  [0,1,2,3].forEach(i=>tone(260+i*95,0.16,0.045,"sawtooth",i*0.09,520+i*120));
+  chord([784,988,1175],0.06,0.26,0.05);
+ }else if(kind==="push"){
+  tone(120,0.18,0.09,"sine",0,55);
+  tone(880,0.28,0.07,"square",0.08,1320);
+  chord([523,659,784,1047],0.07,0.34,0.06);
+ }else if(kind==="reveal"){
+  const notes=rarity==="TR"?[523,659,784,1047,1318,1568,1760]:rarity==="LR"?[392,523,659,784,1047,1318,1568]:rarity==="UR"?[523,659,784,1047,1318,1568]:
+    rarity==="SSR"?[440,554,659,880,1109]:
+    rarity==="SR"?[392,494,587,784]:[330,440,554];
+  chord(notes,0.085,0.42,(rarity==="UR"||rarity==="LR")?0.075:0.055);
+  if(rarity==="TR"){chord([784,988,1175,1568,1976],0.14,0.9,0.1);}
+  else if(rarity==="LR"){chord([659,784,988,1318,1568],0.12,0.8,0.09);}
+  else if(rarity==="UR"){
+   [0,1,2,3].forEach(i=>tone(1500+i*240,0.45,0.035,"sine",i*0.11,2100+i*240));
+  }else if(rarity==="SSR"){
+   tone(1320,0.5,0.05,"sine",0.25,1760);
+  }
+ }else if(kind==="close"){
+  chord([784,659,523],0.09,0.18,0.035);
+ }
+}
+
+function playGachaRarityOpenSound(rarity){
+ try{
+  const Ctx=window.AudioContext||window.webkitAudioContext;
+  if(!Ctx)return;
+  if(!window.gachaAudioContext)window.gachaAudioContext=new Ctx();
+  const ctx=window.gachaAudioContext;
+  if(ctx.state==="suspended")ctx.resume();
+  const now=ctx.currentTime;
+  const presets={
+   N:{notes:[440],dur:.12,wave:"sine",gain:.035},
+   R:{notes:[523,659],dur:.16,wave:"triangle",gain:.045},
+   SR:{notes:[523,659,784],dur:.23,wave:"triangle",gain:.055},
+   SSR:{notes:[392,523,659,784],dur:.34,wave:"sawtooth",gain:.065},
+   UR:{notes:[392,523,659,880,1047],dur:.43,wave:"sawtooth",gain:.075},
+   LR:{notes:[196,392,587,784,1175],dur:.58,wave:"triangle",gain:.085},
+   TR:{notes:[220,440,660,880,1320],dur:.62,wave:"square",gain:.075},
+   EX:{notes:[261,392,523,784,1047,1568],dur:.78,wave:"sine",gain:.09}
+  };
+  const p=presets[rarity]||presets.N;
+  p.notes.forEach((freq,i)=>{
+   const osc=ctx.createOscillator(),gain=ctx.createGain();
+   const t=now+i*(rarity==="EX"?.075:.055);
+   osc.type=p.wave;
+   osc.frequency.setValueAtTime(freq,t);
+   if(["UR","LR","TR","EX"].includes(rarity))osc.frequency.exponentialRampToValueAtTime(freq*1.5,t+p.dur);
+   gain.gain.setValueAtTime(.0001,t);
+   gain.gain.exponentialRampToValueAtTime(p.gain/(1+i*.22),t+.025);
+   gain.gain.exponentialRampToValueAtTime(.0001,t+p.dur);
+   osc.connect(gain);gain.connect(ctx.destination);
+   osc.start(t);osc.stop(t+p.dur+.03);
+  });
+  if(["SSR","UR","LR","TR","EX"].includes(rarity)){
+   const osc=ctx.createOscillator(),gain=ctx.createGain();
+   osc.type="sine";osc.frequency.setValueAtTime(rarity==="EX"?110:rarity==="TR"?95:82,now);
+   osc.frequency.exponentialRampToValueAtTime(38,now+.42);
+   gain.gain.setValueAtTime(.0001,now);gain.gain.linearRampToValueAtTime(.10,now+.025);
+   gain.gain.exponentialRampToValueAtTime(.0001,now+.46);
+   osc.connect(gain);gain.connect(ctx.destination);osc.start(now);osc.stop(now+.48);
+  }
+ }catch(e){}
+}
+
+function playStadiumSound(kind){
+ if(!state.soundEnabled)return;
+ const ctx=ensureGameAudio();if(!ctx)return;
+ const now=ctx.currentTime;
+ const tone=(freq,duration,volume,type="sine",delay=0)=>{
+  const osc=ctx.createOscillator(),gain=ctx.createGain();
+  osc.type=type;osc.frequency.setValueAtTime(freq,now+delay);
+  gain.gain.setValueAtTime(0.0001,now+delay);
+  gain.gain.exponentialRampToValueAtTime(volume,now+delay+0.025);
+  gain.gain.exponentialRampToValueAtTime(0.0001,now+delay+duration);
+  osc.connect(gain);gain.connect(ctx.destination);
+  osc.start(now+delay);osc.stop(now+delay+duration+0.04);
+ };
+ if(kind==="score"){
+  tone(880,0.13,0.055,"sine");tone(1175,0.2,0.045,"triangle",0.12);
+ }else if(kind==="win"){
+  [523,659,784,1047].forEach((f,i)=>tone(f,0.32,0.07,"triangle",i*0.12));
+ }else if(kind==="lose"){
+  [440,349,262].forEach((f,i)=>tone(f,0.28,0.055,"sine",i*0.15));
+ }else if(kind==="toggle"){
+  tone(880,0.1,0.04);tone(1175,0.12,0.04,"sine",0.1);
+ }
+}
+function playMatch(automatic=false){
+ const s=lineupStrength();
+ if(s.count===0){if(!automatic)alert("先にスタメンを配置してね！");return;}
+ if(!state.seasonStarted){if(!automatic)alert("「次のシーズンを始める」を押してね。");return;}
+ if(state.seasonOver || state.season.played>=30){if(!automatic)alert("今シーズンは終了しました。");return;}
+ if(state.matchInProgress || Date.now()<state.nextMatchAt){if(!automatic)alert("次の試合まで少し待ってね。");return;}
+ const opponentDifficulty=Math.min(36,Math.max(0,state.leagueLevel-1)*3.2);
+ const win=Math.random()*100<Math.max(5,s.chance-opponentDifficulty);
+ state.nextMatchAt=Date.now()+10000;
+ state.matchCount=(state.matchCount||0)+1;
+ const awayRuns=1+Math.floor(Math.random()*12);
+ const homeRuns=win?awayRuns+1+Math.floor(Math.random()*4):Math.max(0,awayRuns-1-Math.floor(Math.random()*4));
+ state.homeInnings=distributeRuns(homeRuns);
+ state.awayInnings=distributeRuns(awayRuns);
+ state.visibleInning=0;
+ state.awayVisibleInnings=0;
+ state.homeVisibleInnings=0;
+ state.currentInning=1;
+ state.currentHalf="top";
+ state.matchInProgress=true;
+ state.lastHomeScore=0;
+ state.lastAwayScore=0;
+ state.lastMatchResult="⚾ 試合中…";
+ update();save();
+ setTimeout(()=>revealHalf(state.matchCount,0,"top"),650);
+}
+function autoMatch(){
+ const s=lineupStrength();
+ if(s.count===0 || !state.seasonStarted || state.seasonOver || state.season.played>=30 || state.matchInProgress || Date.now()<state.nextMatchAt)return;
+ playMatch(true);
+}
+function autoRegisterTeamMembers(){
+ const rarity={N:1,R:2,SR:3,SSR:4,UR:5,LR:6,TR:7,EX:8};
+ const ranked=state.roster.map((p,i)=>({p,i,score:(rarity[p.rarity]||0)*100+Math.min(600,playerPopValue(p))+playerLevel(p)*2+playerIncomeValue(p)}))
+  .sort((a,b)=>b.score-a.score);
+ const chosen=new Set(ranked.slice(0,70).map(x=>String(x.p.id)));
+ state.roster.forEach(p=>p.teamMember=chosen.has(String(p.id)));
+ state.bench=[];state.lineup={};
+ addNews("チームメンバーを能力上位70人で自動登録！");
+ update();save();renderRoster();renderLineup();renderBench();updateMatchStatus();
+ alert("能力上位70人をチームメンバーに登録したよ！");
+}
+function toggleTeamMember(index){
+ const p=state.roster[Number(index)];if(!p)return;
+ if(p.teamMember){p.teamMember=false;}
+ else{
+  const count=state.roster.filter(x=>x.teamMember).length;
+  if(count>=70){alert("チームメンバーは最大70人までだよ！先に誰かを外してね。");return;}
+  p.teamMember=true;
+ }
+ update();save();renderRoster();renderLineup();renderBench();updateMatchStatus();
+}
+function togglePlayerLock(index){
+ const p=state.roster[Number(index)];if(!p)return;
+ p.locked=!p.locked;
+ addNews((p.locked?"🔒 ":"🔓 ")+p.name+(p.locked?"を変換ロック":"の変換ロック解除"));
+ save();renderRoster();renderTraining();
+}
+function renderRoster(){
+ const el=document.getElementById("rosterList");if(!el)return;
+ const mode=document.getElementById("rosterViewMode")?.value||"all";
+ const sort=document.getElementById("rosterSort")?.value||"default";
+ const count=state.roster.filter(p=>p.teamMember).length;
+ const countEl=document.getElementById("teamMemberCount");if(countEl)countEl.textContent=`チームメンバー ${count} / 70人`;
+ let rows=state.roster.map((p,i)=>({p,i})).filter(x=>mode!=="team"||x.p.teamMember);
+ const rarityRank={EX:8,TR:7,LR:6,UR:5,SSR:4,SR:3,R:2,N:1};
+ if(sort==="rarity")rows.sort((a,b)=>(rarityRank[b.p.rarity]||0)-(rarityRank[a.p.rarity]||0)||a.p.name.localeCompare(b.p.name,"ja"));
+ if(sort==="level")rows.sort((a,b)=>playerLevel(b.p)-playerLevel(a.p));
+ if(sort==="pop")rows.sort((a,b)=>b.p.pop-a.p.pop);
+ if(sort==="name")rows.sort((a,b)=>a.p.name.localeCompare(b.p.name,"ja"));
+ if(!rows.length){el.innerHTML='<div class="notice">表示する選手がいません。</div>';return;}
+ el.innerHTML=rows.map(({p,i})=>`<div class="player ${p.teamMember?"team-member":""}"><div class="avatar">${portraitHtml(p)}</div><div class="player-info"><div class="player-name">${escapeHtml(p.name)} <span class="rarity-${p.rarity}">${p.rarity}</span> ${p.teamMember?'<span class="pill">チームメンバー</span>':'<span class="pill">控え選手</span>'}</div><div class="player-meta">${p.pos} · ${p.desc} · Lv.${playerLevel(p)} ${playerStars(p)}</div><div class="position-line">守備適性：${escapeHtml(aptitudeLabel(p))}<br><span class="awakening-badge awakening-rank-${awakeningRank(p)}"><span class="awakening-badge-title">覚醒 ★${awakeningRank(p)} / 5</span><span class="awakening-badge-name">${awakeningNames[awakeningRank(p)]}</span><span class="awakening-progress">${Array.from({length:5},(_,n)=>`<i class="${n<awakeningRank(p)?"filled":""}"></i>`).join("")}</span></span> <span class="awakening-next">${awakeningRank(p)>=5?"🏆 完全覚醒達成！":"次の覚醒まであと "+Math.max(0,awakeningCopyCost[awakeningRank(p)]-(Number(p.awakeningCopies)||0))+"人 · 素材 "+(Number(p.awakeningCopies)||0)+"個"}</span><br>チーム登録時の想定反映値：人気 +${playerPopValue(p)}（ファン約 +${playerPopValue(p)*120}人） · 収益 約 +${fmt(Math.floor(playerIncomeValue(p)*(1+(playerLevel(p)-1)*0.04)*18*(1+(state.stadium-1)*0.25)*(1+(state.academyLevel-1)*0.08)*leagueMultiplier()*0.2*(Date.now()<state.eventUntil?1+state.eventBonus:1)))} / 秒<br>覚醒効果：試合能力 +${Math.round(awakeningAbilityBonus[awakeningRank(p)]*100)}%・収益ボーナス +${awakeningRank(p)*4}%<br>特殊能力：<b>${(Array.isArray(p.specialAbilitiesOwned)&&p.specialAbilitiesOwned.length?p.specialAbilitiesOwned:[p.specialAbility].filter(Boolean)).map(id=>{const a=specialAbilities.find(x=>x.id===id);return a?a.icon+" "+a.name:"";}).filter(Boolean).join(" / ")||"未獲得"}</b>${Array.isArray(p.specialAbilityTitles)&&p.specialAbilityTitles.length?"（"+escapeHtml(p.specialAbilityTitles.join("・"))+" 獲得）":p.specialAbilityTitle?"（"+escapeHtml(p.specialAbilityTitle)+" 獲得）":""}</div></div><div class="roster-actions"><button class="${p.teamMember?"gold":"primary"}" onclick="toggleTeamMember(${i})">${p.teamMember?"メンバーから外す":"チームメンバーに登録"}</button><button class="gold" onclick="levelUpPlayer(${i})" ${playerLevel(p)>=250||state.trainingXP<xpToNextLevel(p)?"disabled":""}>🌱 1レベル育成 (${xpToNextLevel(p)} XP)</button><button class="${p.locked?"primary":"danger"}" onclick="togglePlayerLock(${i})">${p.locked?"🔓 ロック解除":"🔒 変換ロック"}</button></div></div>`).join("");
+}
+let offer=null;
+function renderTrade(){
+ let sel=document.getElementById("tradeSelect"),old=sel.value;
+ sel.innerHTML=state.roster.map((p,i)=>`<option value="${i}">${escapeHtml(p.name)} [${p.rarity}]</option>`).join("");
+ if(!state.roster.length){sel.innerHTML='<option value="">選手がいません</option>';offer=null;document.getElementById("tradeOffer").innerHTML='<div class="notice">トレードする選手がいません。</div>';document.getElementById("tradeButton").disabled=true;return}
+ if(old!==""&&Number(old)<state.roster.length)sel.value=old;
+ updateOffer();
+}
+function updateOffer(){
+ let i=Number(document.getElementById("tradeSelect").value||0),p=state.roster[i];if(!p)return;
+ const ownedIds=new Set(state.roster.map(x=>String(x.id)));
+ let pool=rosterPool.filter(x=>x.rarity===p.rarity&&!ownedIds.has(String(x.id)));
+ if(!pool.length)pool=rosterPool.filter(x=>!ownedIds.has(String(x.id)));
+ if(!pool.length){
+  offer=null;document.getElementById("tradeOffer").innerHTML='<div class="notice">交換できる未獲得選手がいません。</div>';
+  document.getElementById("tradeButton").disabled=true;return;
+ }
+ offer={...pool[Math.floor(Math.random()*pool.length)]};
+ document.getElementById("tradeOffer").innerHTML=`<div class="notice">交換候補</div><div class="player"><div class="avatar">${portraitHtml(offer)}</div><div class="player-info"><b>${offer.name}</b><div class="player-meta">${offer.rarity} · ${offer.pos}</div></div></div><p class="muted" style="font-size:12px">放出：${p.name} → 獲得：${offer.name}</p>`;
+ document.getElementById("tradeButton").disabled=false;
+}
+function doTrade(){
+ let i=Number(document.getElementById("tradeSelect").value||0),p=state.roster[i];if(!p||!offer)return;
+ if(state.roster.some(x=>String(x.id)===String(offer.id))){alert("その選手はすでに所属しています。候補を更新してください。");offer=null;updateOffer();return;}
+ askConfirm(p.name+" を放出して "+offer.name+" を獲得します。",()=>{state.bench=(state.bench||[]).filter(id=>id!==String(p.id));state.roster.splice(i,1);state.roster.push({...offer});addNews("トレード成立！ "+p.name+" ⇔ "+offer.name);offer=null;update();save();});
+}
+document.addEventListener("change",e=>{if(e.target.id==="tradeSelect")updateOffer()});
+function upgradeCost(){return Math.floor(25000*Math.pow(1.85,Math.max(0,(Number(state.stadium)||1)-1)))}
+function upgradeStadium(){
+ const c=upgradeCost();
+ if(!Number.isFinite(state.money)||state.money<c){alert("球場強化には "+fmt(c)+" 必要だよ！ 現在の資金："+fmt(Number(state.money)||0));return;}
+ state.money-=c;state.stadium=Math.max(1,Number(state.stadium)||1)+1;
+ const tier=state.stadium>=9?"ワールドクラス球場":state.stadium>=7?"プレミアムボールパーク":state.stadium>=5?"ナイター・ドーム球場":state.stadium>=3?"グリーンパーク球場":"改装スタジアム";
+ addNews("球場をレベル"+state.stadium+"に拡張！"+tier+"に進化した！");
+ checkAchievements();update();save();alert("🏟️ スタジアムがLv."+state.stadium+"になったよ！");
+}
+
+
+const missionDefs=[
+ {id:"m_roster5",title:"仲間を集めよう",desc:"選手を5人所属させる",goal:5,reward:3,progress:()=>state.roster.length},
+ {id:"m_roster20",title:"スター軍団への道",desc:"選手を20人所属させる",goal:20,reward:8,progress:()=>state.roster.length},
+ {id:"m_gacha10",title:"スカウト活動",desc:"ガチャを合計10回引く",goal:10,reward:5,progress:()=>state.gachaPulls},
+ {id:"m_win5",title:"勝利を積み重ねろ",desc:"今リーグで5勝する",goal:5,reward:8,progress:()=>state.season.wins},
+ {id:"m_win20",title:"常勝軍団",desc:"今リーグで20勝する",goal:20,reward:15,progress:()=>state.season.wins},
+ {id:"m_stadium3",title:"本拠地を拡張",desc:"球場レベル3に到達",goal:3,reward:5,progress:()=>state.stadium},
+ {id:"m_academy3",title:"育成環境を整えろ",desc:"アカデミーLv.3に到達",goal:3,reward:8,progress:()=>state.academyLevel},
+ {id:"m_duplicate100",title:"重複を育成の力に",desc:"育成ポイントを合計100pt獲得",goal:100,reward:10,progress:()=>state.developmentPoints},
+ {id:"m_fans100k",title:"街の人気者",desc:"ファン10万人を突破",goal:100000,reward:10,progress:()=>fansCalc()},
+ {id:"m_league2",title:"リーグ昇格",desc:"第2リーグに到達",goal:2,reward:20,progress:()=>state.leagueLevel},
+ {id:"m_roster50",title:"大型補強",desc:"選手を50人所属させる",goal:50,reward:15,progress:()=>state.roster.length},
+ {id:"m_roster100",title:"スター軍団",desc:"選手を100人所属させる",goal:100,reward:30,progress:()=>state.roster.length},
+ {id:"m_gacha50",title:"名スカウト",desc:"ガチャを合計50回引く",goal:50,reward:15,progress:()=>state.gachaPulls},
+ {id:"m_gacha100",title:"伝説のスカウト",desc:"ガチャを合計100回引く",goal:100,reward:30,progress:()=>state.gachaPulls},
+ {id:"m_win50",title:"勝ち星50",desc:"今リーグで50勝する",goal:50,reward:20,progress:()=>state.season.wins},
+ {id:"m_win100",title:"勝ち星100",desc:"今リーグで100勝する",goal:100,reward:35,progress:()=>state.season.wins},
+ {id:"m_stadium5",title:"夢のボールパーク",desc:"球場レベル5に到達",goal:5,reward:15,progress:()=>state.stadium},
+ {id:"m_stadium10",title:"巨大スタジアム",desc:"球場レベル10に到達",goal:10,reward:35,progress:()=>state.stadium},
+ {id:"m_academy5",title:"育成の名門",desc:"アカデミーLv.5に到達",goal:5,reward:18,progress:()=>state.academyLevel},
+ {id:"m_league4",title:"大学野球の頂点",desc:"大学生リーグに到達",goal:4,reward:20,progress:()=>state.leagueLevel},
+ {id:"m_league8",title:"世界への挑戦",desc:"メジャーリーグに到達",goal:8,reward:40,progress:()=>state.leagueLevel},
+ {id:"m_level5",title:"選手育成の第一歩",desc:"誰か1人をLv.5以上にする",goal:5,reward:15,progress:()=>Math.max(1,...state.roster.map(playerLevel))},
+ {id:"m_level10",title:"スター選手育成",desc:"誰か1人をLv.10以上にする",goal:10,reward:30,progress:()=>Math.max(1,...state.roster.map(playerLevel))},
+ {id:"m_trainingxp",title:"経験値コレクター",desc:"経験値を合計1,000XP以上ためる（現在所持）",goal:1000,reward:12,progress:()=>state.trainingXP}
+];
+function autoMissionDefs(){
+ const specs=[
+  {key:"roster",title:"選手獲得",desc:"所属選手数",goals:[5,20,50,100,200,500],progress:()=>state.roster.length,reward:4},
+  {key:"gacha",title:"ガチャ",desc:"累計ガチャ回数",goals:[10,50,100,500,1000,5000],progress:()=>state.gachaPulls,reward:5},
+  {key:"wins",title:"リーグ勝利",desc:"今リーグの勝利数",goals:[5,10,25,50,100,200],progress:()=>state.season.wins,reward:6},
+  {key:"stadium",title:"スタジアム強化",desc:"スタジアムレベル",goals:[3,5,10,15,20,30],progress:()=>state.stadium,reward:6},
+  {key:"fans",title:"ファン獲得",desc:"ファン人数",goals:[10000,50000,100000,500000,1000000,5000000],progress:()=>fansCalc(),reward:7},
+  {key:"xp",title:"育成経験値",desc:"現在の所持経験値",goals:[500,1000,5000,10000,50000,100000],progress:()=>state.trainingXP,reward:5}
+ ];
+ return specs.map(q=>{
+  const prefix="auto_"+q.key+"_";
+  const stage=state.missionClaims.filter(id=>String(id).startsWith(prefix)).length;
+  const last=q.goals.length-1;
+  const goal=stage<=last?q.goals[stage]:q.goals[last]*Math.pow(2,stage-last);
+  return {id:prefix+stage,title:q.title,desc:q.desc+" "+goal.toLocaleString("ja-JP")+"達成",goal,reward:q.reward+Math.min(50,stage*3),progress:q.progress,auto:true};
+ });
+}
+function renderMissions(){
+ const el=document.getElementById("missionList");if(!el)return;
+ // 達成済みの固定ミッションは一覧から消し、次の段階を同じ場所に表示する。
+ // ガチャ10/50/100回の旧固定ミッションは無限ガチャミッションに統合。
+ const fixed=missionDefs.filter(m=>!["m_gacha10","m_gacha50","m_gacha100"].includes(m.id)&&!state.missionClaims.includes(m.id));
+ const active=[...fixed,...autoMissionDefs()];
+ const completed=state.missionClaims.length;
+ const summary=document.getElementById("missionSummary");if(summary)summary.textContent="進行中 "+active.length+"件 · 達成累計 "+completed+"件 · 無限更新";
+ el.innerHTML=active.map(m=>{
+  const raw=Math.max(0,Number(m.progress())||0),value=Math.min(m.goal,raw),done=value>=m.goal;
+  const button=done?`<button class="gold" onclick="claimMission('${m.id}')">🎁 ${m.reward}コイン受取</button>`:'<span class="muted" style="font-size:10px">達成すると次の目標に更新</span>';
+  return `<div class="mission-card ${done?"mission-done":""}"><div class="mission-top"><b class="mission-title">${m.auto?"♾️ ":""}${m.title}</b><b class="mission-value">${value.toLocaleString("ja-JP")} / ${m.goal.toLocaleString("ja-JP")}</b></div><div class="mission-desc">${m.desc} · 🪙${m.reward}</div><div class="bar"><span style="width:${Math.min(100,value/m.goal*100)}%"></span></div><div class="mission-action">${button}</div></div>`;
+ }).join("");
+}
+function claimMission(id){
+ const m=[...missionDefs,...autoMissionDefs()].find(x=>x.id===id);if(!m||state.missionClaims.includes(id)||m.progress()<m.goal)return;
+ state.missionClaims.push(id);state.coins+=m.reward;
+ addNews("📜 ミッション「"+m.title+"」達成！コイン"+m.reward+"枚を獲得！");
+ update();save();
+ const toast=document.getElementById("toast");if(toast){toast.textContent="🎉 ミッションクリア！ "+m.reward+"コイン獲得";toast.classList.add("show");setTimeout(()=>toast.classList.remove("show"),2200);}
+}
+function pullSpecialGacha(){
+ if(gachaBusy)return;
+ if(state.specialGachaTickets<=0){alert("EX確定スカウトのチケットがありません。");return;}
+ state.specialGachaTickets--;state.specialGachaUsed++;state.gachaPulls+=1;
+ const results=[];let duplicates=0,added=0;
+ for(let i=0;i<1;i++){
+  const picked={...exclusivePlayers[Math.floor(Math.random()*exclusivePlayers.length)]};
+  const duplicate=state.roster.some(p=>String(p.id)===String(picked.id));
+  if(duplicate){
+   const pts=120;state.developmentPoints+=pts;duplicates++;
+   picked.duplicate=true;picked.pointValue=pts;
+  }else{picked.teamMember=state.roster.filter(p=>p.teamMember).length<70;state.roster.push(picked);added++;}
+  results.push(picked);
+  state.gachaLog.unshift(`🌌 ${picked.name} [EX]${duplicate?"（育成ポイント +"+pts+"pt）":""}`);
+ }
+ state.lastGachaSummary=`EX確定1人：新規 ${added}人 / かぶり ${duplicates}人`;
+ state.gachaLog=state.gachaLog.slice(0,30);
+ addNews("🌌 EX確定スカウト1回！新規"+added+"人・かぶり"+duplicates+"人。");
+ update();save();playGachaAnimation(results,1,"special");
+}
+function recoverLeaguePromotion(){
+ const p=state.playoff||{};
+ if(!(p.wins>=4 && p.done && state.seasonOver)){
+  alert("昇格の復旧条件を満たしていないよ。");return;
+ }
+ askConfirm("日本一達成済み！次のリーグへ昇格する？",()=>{advanceToNextLeague();update();save();alert("第"+state.leagueLevel+"リーグへ昇格！「次のシーズンを始める」を押してね。");});
+}
+function advanceToNextLeague(){
+ const wonLeagueLevel=state.leagueLevel;
+ const wasFinal=state.leagueLevel>=LEAGUES.length;
+ state.exTicketRewardedLeagues=Array.isArray(state.exTicketRewardedLeagues)?state.exTicketRewardedLeagues:[];
+ const ticketAwarded=!state.exTicketRewardedLeagues.includes(wonLeagueLevel);
+ if(ticketAwarded){state.specialGachaTickets++;state.exTicketRewardedLeagues.push(wonLeagueLevel);}
+ if(!wasFinal)state.leagueLevel++;
+ state.season={played:0,wins:0,losses:0,teams:makeLeagueTeams(state.leagueLevel)};
+ state.seasonOver=false;
+ state.seasonStarted=false;
+ state.awaitingSeasonStart=true;
+ state.playoff={played:0,wins:0,losses:0,done:false};
+ state.money+=1000000*state.leagueLevel;
+ state.coins+=10;
+ state.nextMatchAt=Date.now()+10000;
+ const league=currentLeague();
+ const msg=wasFinal
+  ?"🌌 宇宙リーグ制覇！最終リーグで新シーズンに挑戦！"
+  :"🚀 "+league.name+"へ昇格！収益倍率×"+league.multiplier.toFixed(1)+"。";
+ addNews(msg+(ticketAwarded?" EX確定スカウトチケット1枚を初回優勝報酬として獲得！":" このリーグのEXチケットは獲得済みのため今回はなし。"));
+ const notice=document.getElementById("leagueAdvanceMessage");
+ if(notice)notice.textContent=(wasFinal?"宇宙リーグを制覇！":league.name+"に昇格！")+" 収益倍率×"+league.multiplier.toFixed(1)+"！"+(ticketAwarded?"初回優勝報酬：EX確定チケット1枚獲得！":"このリーグのEXチケットは獲得済み。今回は追加なし。");
+}
+function upgradeAcademy(){
+ const money=30000*Math.pow(1.65,state.academyLevel-1),pts=10+state.academyLevel*4;
+ if(state.money<money||state.developmentPoints<pts){alert("資金または育成ポイントが足りないよ！");return;}
+ state.money-=money;state.developmentPoints-=pts;state.academyLevel++;
+ addNews("育成アカデミーがLv."+state.academyLevel+"に成長！球団全体が強くなった！");
+ checkAchievements();update();save();
+}
+function changeTactic(value){
+ state.tactic=["balanced","power","speed","defense"].includes(value)?value:"balanced";
+ const names={balanced:"バランス重視",power:"長打攻撃",speed:"機動力野球",defense:"守備重視"};
+ addNews("チーム作戦を「"+names[state.tactic]+"」に変更。");save();updateMatchStatus();
+}
+function triggerRandomEvent(){
+ const now=Date.now();if(now-state.eventAt<25000)return;
+ state.eventAt=now;
+ const events=[
+  {name:"地元企業の大型スポンサー",msg:"地元企業からスポンサー契約！",cash:50000,bonus:0},
+  {name:"ファン感謝デー大成功",msg:"ファン感謝デーが大盛況！臨時収入と人気アップ！",cash:25000,bonus:0},
+  {name:"テレビ中継ボーナス",msg:"試合が全国中継！しばらく収益1.5倍！",cash:0,bonus:.5},
+  {name:"特別スカウト便",msg:"スカウトコインを発見！",cash:0,coins:2},
+  {name:"球団ブーム到来",msg:"SNSで球団が話題に！臨時収入！",cash:100000,bonus:0},
+  {name:"ライバル球団から挑戦状",msg:"ライバル球団から挑戦状！次の試合の勝利報酬が増える！",cash:0,bonus:.25}
+ ];
+ const e=events[Math.floor(Math.random()*events.length)];
+ state.money+=e.cash||0;state.coins+=e.coins||0;
+ if(e.bonus){state.eventBonus=e.bonus;state.eventUntil=now+60000;state.eventName=e.name;}
+ addNews("🎲 イベント："+e.msg+(e.cash?" "+fmt(e.cash):"")+(e.coins?" コイン+"+e.coins:""));
+ document.getElementById("eventMessage").textContent=e.msg+(e.cash?" "+fmt(e.cash):"")+(e.coins?" コイン+"+e.coins:"");
+ update();save();
+}
+function checkAchievements(){
+ const checks=[
+  ["first_player","初めての仲間","選手を1人獲得",()=>state.roster.length>=1],
+  ["ten_players","球団の形","選手10人獲得",()=>state.roster.length>=10],
+  ["fifty_players","スター軍団","選手50人獲得",()=>state.roster.length>=50],
+  ["first_win","初勝利","公式戦で1勝",()=>state.season.wins>=1],
+  ["ten_wins","常勝球団","公式戦10勝",()=>state.season.wins>=10],
+  ["stadium_5","夢の球場","球場レベル5",()=>state.stadium>=5],
+  ["academy_5","育成の名門","アカデミーLv.5",()=>state.academyLevel>=5],
+  ["legend","伝説の選手","LR選手を獲得",()=>state.roster.some(p=>p.rarity==="LR")],
+  ["fans_100k","地域の人気球団","ファン10万人",()=>fansCalc()>=100000],
+  ["collection_100","スカウト名人","選手100人獲得",()=>state.roster.length>=100]
+ ];
+ checks.forEach(([id,name,desc,test])=>{
+  if(!state.achievements.includes(id)&&test()){
+   state.achievements.push(id);addNews("🏅 実績解除："+name+"！");
+  }
+ });
+}
+function renderAchievements(){
+ const defs=[
+  ["first_player","初めての仲間","選手を1人獲得"],["ten_players","球団の形","選手10人獲得"],
+  ["fifty_players","スター軍団","選手50人獲得"],["first_win","初勝利","公式戦で1勝"],
+  ["ten_wins","常勝球団","公式戦10勝"],["stadium_5","夢の球場","球場レベル5"],
+  ["academy_5","育成の名門","アカデミーLv.5"],["legend","伝説の選手","LR選手を獲得"],
+  ["fans_100k","地域の人気球団","ファン10万人"],["collection_100","スカウト名人","選手100人獲得"]
+ ];
+ const el=document.getElementById("achievementList");if(!el)return;
+ el.innerHTML=defs.map(([id,n,d])=>`<div style="padding:5px 0;border-bottom:1px solid #30445f">${state.achievements.includes(id)?"🏅":"🔒"} <b>${n}</b> <small>— ${d}</small></div>`).join("");
+}
+let playoffAnimating=false;
+function closePlayoffLive(){
+ const el=document.getElementById("playoffLive");if(el)el.classList.remove("show");
+}
+function playoffGame(){
+ const p=state.playoff;
+ if(playoffAnimating)return;
+ if(!state.seasonOver||p.done||p.played>=7){alert("プレーオフは現在挑戦できないよ。");return;}
+ const rank=seasonRankings().findIndex(t=>t.mine)+1;
+ if(rank!==1){alert("プレーオフに進出できるのはリーグ1位だけだよ。");return;}
+ playoffAnimating=true;
+ const gameNo=p.played+1;
+ const strength=lineupStrength().chance+(state.academyLevel-1)*2+(state.tactic==="balanced"?0:2);
+ const leagueChallenge=Math.min(38,Math.max(0,state.leagueLevel-1)*3.4);
+ const win=Math.random()*100<Math.max(8,Math.min(92,strength+5-leagueChallenge));
+ // 試合結果に一致する9イニングのスコアを演出用に生成
+ const home=Array.from({length:9},()=>Math.random()<.28?1:0);
+ const away=Array.from({length:9},()=>Math.random()<.30?1:0);
+ const sum=a=>a.reduce((x,y)=>x+y,0);
+ if(win){if(sum(home)<=sum(away))home[Math.floor(Math.random()*9)]+=sum(away)-sum(home)+1;}
+ else{if(sum(away)<=sum(home))away[Math.floor(Math.random()*9)]+=sum(home)-sum(away)+1;}
+ const el=document.getElementById("playoffLive");
+ const homeName=document.getElementById("playoffHomeName"),awayName=document.getElementById("playoffAwayName");
+ const teams=seasonRankings();const rival=teams.find(t=>!t.mine);
+ document.getElementById("playoffLiveTitle").textContent="第"+gameNo+"戦";
+ homeName.textContent=state.teamName||"マイ球団";awayName.textContent=rival?.name||"ライバル球団";
+ document.getElementById("playoffLiveResult").textContent="";
+ document.getElementById("playoffHomeScore").textContent="0";document.getElementById("playoffAwayScore").textContent="0";
+ document.getElementById("playoffLiveClose").style.display="none";
+ document.getElementById("playoffLiveComment").textContent="プレーボール！日本一をかけた大一番！";
+ document.getElementById("playoffLineScore").innerHTML=`
+  <table class="playoff-scoreboard-table" aria-label="プレーオフ スコアボード">
+   <colgroup><col class="team-col">${Array.from({length:9},()=>`<col>`).join("")}<col class="total-col"></colgroup>
+   <thead><tr><th>TEAM</th>${Array.from({length:9},(_,i)=>`<th>${i+1}</th>`).join("")}<th>計</th></tr></thead>
+   <tbody>
+    <tr><th class="playoff-score-team" id="playoffScoreAwayLabel">${escapeHtml(awayName.textContent)}</th>${Array.from({length:9},(_,i)=>`<td id="playoffAwayIn${i+1}">－</td>`).join("")}<td class="playoff-score-total" id="playoffAwayTotal">0</td></tr>
+    <tr><th class="playoff-score-team" id="playoffScoreHomeLabel">${escapeHtml(homeName.textContent)}</th>${Array.from({length:9},(_,i)=>`<td id="playoffHomeIn${i+1}">－</td>`).join("")}<td class="playoff-score-total" id="playoffHomeTotal">0</td></tr>
+   </tbody>
+  </table>`;
+ el.classList.add("show");
+ let inning=1;
+ let half="top";
+ const comments=["先頭打者が出塁！試合が動く！","鋭い打球！スタンドが沸く！","ここで好守備！追加点を許さない！","チャンス到来！勝負どころだ！","投手が踏ん張る！緊張の一球！","大きな当たり！どうなる！？","ベンチも総立ち！運命の攻防！","勝利まであと少し！","最終回！最後のアウトを取れるか！"];
+ const tick=()=>{
+  const isTop=half==="top";
+  document.getElementById("playoffInning").textContent=inning+"回 "+(isTop?"表":"裏");
+  if(isTop){
+   const a=sum(away.slice(0,inning));
+   document.getElementById("playoffAwayScore").textContent=a;
+   const aCell=document.getElementById("playoffAwayIn"+inning);
+   if(aCell)aCell.textContent=away[inning-1];
+   const awayTotal=document.getElementById("playoffAwayTotal");
+   if(awayTotal)awayTotal.textContent=a;
+   document.getElementById("playoffLiveComment").textContent=comments[inning-1]+"（表の攻撃）";
+   half="bottom";
+   setTimeout(tick,700);
+   return;
+  }
+  const h=sum(home.slice(0,inning));
+  document.getElementById("playoffHomeScore").textContent=h;
+  const hCell=document.getElementById("playoffHomeIn"+inning);
+  if(hCell)hCell.textContent=home[inning-1];
+  const homeTotal=document.getElementById("playoffHomeTotal");
+  if(homeTotal)homeTotal.textContent=h;
+  document.getElementById("playoffLiveComment").textContent=comments[inning-1]+"（裏の攻撃）";
+  if(inning<9){inning++;half="top";setTimeout(tick,700);return;}
+  finish();
+ };
+ const finish=()=>{
+  p.played++;if(win)p.wins++;else p.losses++;
+  addNews("🏆 プレーオフ第"+p.played+"戦："+(win?"勝利！":"敗北…"));
+  let resultText=win?"この試合は勝利！！":"この試合は敗北…";
+  if(p.wins>=4||p.losses>=4||p.played>=7){
+   p.done=true;
+   if(p.wins>p.losses){
+    state.money+=1000000;state.coins+=10;
+    addNews("🎉 第"+state.leagueLevel+"リーグ日本一達成！EX確定ガチャ解放！");
+    resultText+="\n🏆 リーグ日本一！次のリーグへ昇格！";
+    advanceToNextLeague();
+   }else{
+    addNews("プレーオフ敗退。リーグ残留。次シーズンで再挑戦しよう！");
+    state.leagueOutcome="stay";
+    state.previousSeasonSummary="前シーズン：リーグ1位・プレーオフ敗退 ／ リーグ残留";
+    resultText+="\nリーグ残留。次シーズンで再挑戦！";
+    prepareSameLeagueSeason();
+   }
+  }else resultText+=`\n通算 ${p.wins}勝${p.losses}敗。4勝先取まであと${4-p.wins}勝！`;
+  checkAchievements();update();save();playoffAnimating=false;
+  document.getElementById("playoffLiveComment").textContent=resultText;
+  document.getElementById("playoffLiveResult").textContent="";
+  document.getElementById("playoffLiveClose").style.display="inline-block";
+ };
+ setTimeout(tick,650);
+}
+
+function claimBonus(){
+ let day=new Date().toISOString().slice(0,10);if(state.lastBonus===day){alert("デイリーボーナスは受け取り済みです。また明日！");return}
+ state.lastBonus=day;state.money+=25000;state.coins+=1;addNews("デイリーボーナス！資金25,000円とコイン1枚を獲得。");update();save();alert("資金25,000円とガチャコイン1枚を獲得！");
+}
+function tick(){let payout=income();if(Date.now()<state.doubleIncomeUntil)payout*=2;state.money+=payout;update();save()}
+function offline(){
+ let elapsed=Math.max(0,Math.min(8*60*60,Math.floor((Date.now()-state.last)/1000)));
+ if(elapsed>10){let earned=elapsed*income();state.money+=earned;document.getElementById("offlineNotice").textContent=`おかえりなさい！不在中の ${Math.floor(elapsed/60)} 分で ${fmt(earned)} を獲得しました（最大8時間分）。`;addNews("オフライン収益 "+fmt(earned)+" を獲得。");}
+}
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.querySelectorAll("section").forEach(x=>x.classList.add("hidden"));document.getElementById(b.dataset.tab).classList.remove("hidden");if(b.dataset.tab==="trade")renderTrade();if(b.dataset.tab==="encyclopedia")renderEncyclopedia();if(b.dataset.tab==="lineup"){renderLineup();renderBench();renderTeamMemberLineup();}}));
+load();offline();update();setInterval(tick,1000);setInterval(autoMatch,1000);window.addEventListener("beforeunload",()=>{if(!window.skipSaveOnUnload)save();});
+</script>
+</body>
+</html>
+
+<style>
+/* 編成画面の操作を上部にまとめ、各役割をカード全体で色分け */
+.lineup-top-actions{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0 10px}
+.lineup-top-actions button{min-height:48px;padding:11px 16px;flex:1 1 190px}
+#benchList{margin-bottom:16px}
+.team-member-roster{margin-top:10px}
+.team-member-chip{min-height:58px;transition:transform .15s,filter .15s}
+.team-member-chip:hover{transform:translateY(-2px);filter:brightness(1.12)}
+/* ガチャのボタンは横に間延びさせず、縦長・押しやすくする */
+.gacha-card{min-height:172px;grid-template-columns:88px minmax(0,1fr);grid-template-rows:auto auto auto auto;row-gap:5px}
+.gacha-card .gacha-thumb{grid-row:1 / span 4;align-self:center}
+.gacha-card .gacha-actions{grid-column:2;grid-row:4;display:flex;flex-direction:column;align-items:stretch;gap:8px;width:min(100%,300px);margin-top:8px}
+.gacha-card .gacha-actions button{width:100%;min-height:54px;padding:13px 18px;font-size:14px;line-height:1.25;border-radius:12px;white-space:normal;position:relative;z-index:3;pointer-events:auto;box-shadow:0 4px 0 #0005,0 0 12px #0002}
+.gacha-card .gacha-actions button:active{transform:translateY(2px);box-shadow:0 2px 0 #0005}
+.gacha-card{position:relative;isolation:isolate}
+.gacha-stage{pointer-events:none}
+.gacha-stage.show{pointer-events:auto}
+.gacha-stage button{pointer-events:auto}
+.gacha-push{min-height:62px!important;min-width:220px!important}
+@media(max-width:650px){
+ .gacha-card{grid-template-columns:68px minmax(0,1fr);min-height:160px;padding:12px!important}
+ .gacha-card .gacha-thumb{width:64px;height:70px}
+ .gacha-card .gacha-actions{width:100%}
+ .gacha-card .gacha-actions button{min-height:56px;font-size:14px}
+ .lineup-top-actions{display:grid;grid-template-columns:1fr}
+}
+</style>
+
+<style>
+.gacha-machine.type-normal{border-color:#72b7ff;background:radial-gradient(ellipse at 50% 0%,#24518a,#111b31 72%);box-shadow:0 0 28px #4ba4ff88,0 0 80px #246cff44}
+.gacha-machine.type-legend{border-color:#f5c451;background:radial-gradient(ellipse at 50% 0%,#78531b,#211a12 72%);box-shadow:0 0 32px #f5c451aa,0 0 90px #b8781e55}
+.gacha-machine.type-premium{border-color:#ffdc65;background:radial-gradient(ellipse at 50% 0%,#9b6510,#39230b 42%,#17101e 85%);box-shadow:0 0 38px #ffd34e,0 0 110px #ff8b2c88}
+.gacha-machine.type-ex{border-color:#9d8bff;background:radial-gradient(ellipse at 50% 0%,#352080,#10152f 55%,#090b1d);box-shadow:0 0 40px #8d75ff,0 0 120px #37d9ff77}
+.gacha-machine.type-premium .gacha-orb-wrap{background:conic-gradient(#fff2a6,#e89d13,#fff,#ffb52c,#fff2a6)}
+.gacha-machine.type-legend .gacha-orb-wrap{background:conic-gradient(#fff0a5,#b17b25,#fff4c5,#815414,#fff0a5)}
+.gacha-machine.type-ex .gacha-orb-wrap{background:conic-gradient(#fff,#7b5cff,#4de8ff,#fff,#c45dff,#fff)}
+.gacha-machine.type-normal .gacha-kicker{color:#8dcaff}
+.gacha-machine.type-legend .gacha-kicker{color:#ffe08a}
+.gacha-machine.type-premium .gacha-kicker{color:#fff0a0}
+.gacha-machine.type-ex .gacha-kicker{color:#c9baff}
+</style>
+
+<style>
+/* 選手一覧ではEXを虹色、TRは落ち着いた金色に */
+.player .rarity-EX,.team-member-chip .rarity-EX{
+ background:linear-gradient(90deg,#ff5252,#ffb347,#fff45c,#55df83,#4bc8ff,#a77bff,#ff70c8,#ff5252);
+ background-size:300% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+ animation:exRainbowFlow 2.2s linear infinite;
+ filter:drop-shadow(0 0 5px #a7eaff) drop-shadow(0 0 9px #d58cff);
+ font-weight:1000
+}
+.player:has(.rarity-EX),.team-member-chip:has(.rarity-EX){
+ border:2px solid transparent;
+ background:linear-gradient(#14283d,#14283d) padding-box,linear-gradient(120deg,#ff5c5c,#ffd65c,#62e88a,#55cfff,#b477ff,#ff65c8) border-box;
+ box-shadow:0 0 12px #9b83ff66,inset 0 0 10px #69dfff22
+}
+@keyframes exRainbowFlow{to{background-position:300% 0}}
+.player .rarity-TR,.team-member-chip .rarity-TR{
+ animation:none!important;
+ color:#f4cb50!important;-webkit-text-fill-color:#f4cb50!important;
+ background:none!important;
+ text-shadow:0 0 3px #ffe9a0,0 0 7px #d99a22!important;
+ filter:none!important
+}
+.player:has(.rarity-TR),.team-member-chip:has(.rarity-TR){
+ border:1px solid #c99a35!important;
+ background:#1b2b3d!important;
+ box-shadow:0 0 5px #d9a83b55,inset 0 0 7px #c28b2522!important;
+ animation:none!important
+}
+.player:has(.rarity-TR):after,.team-member-chip:has(.rarity-TR):after{display:none!important;content:none!important}
+</style>
+
+<style>
+.premium-card .premium-coin-balance{grid-column:2;justify-self:end;align-self:center;margin:3px 0;padding:7px 12px;border:1px solid #ffe08a;border-radius:9px;background:linear-gradient(110deg,#4c3108,#a97816);color:#fff0b0;font-size:13px;font-weight:800;box-shadow:0 0 10px #e8b63b66}
+.premium-card .premium-coin-balance b{font-size:20px;color:#fff5ad;text-shadow:0 0 8px #ffdb55;margin:0 3px}
+</style>
+
+<style>#playoffLiveResult{display:none!important}</style>
+
+<style>
+.playoff-linescore{width:100%;max-width:980px;margin:0 auto;overflow-x:auto}
+.playoff-scoreboard-table{width:100%;min-width:640px;table-layout:fixed;border-collapse:separate;border-spacing:0;background:linear-gradient(180deg,#0d6248,#07543e);border:2px solid #7ce0b4;border-radius:10px;overflow:hidden;box-shadow:0 0 20px #39d99b33;font-size:clamp(12px,1.5vw,20px);font-variant-numeric:tabular-nums}
+.playoff-scoreboard-table th,.playoff-scoreboard-table td{width:6.4%;padding:clamp(7px,1vw,13px) 2px;text-align:center;border-right:1px solid #a8ead033;border-bottom:1px solid #a8ead044;color:#f4fff9;font-weight:800;white-space:nowrap;overflow:hidden}
+.playoff-scoreboard-table col.team-col{width:22%}.playoff-scoreboard-table col.total-col{width:13%}
+.playoff-scoreboard-table thead th{background:#064b38;color:#baf8df;font-size:.82em;letter-spacing:.03em}
+.playoff-scoreboard-table th:first-child{width:22%}
+.playoff-scoreboard-table .playoff-score-team{text-align:left;padding-left:9px;background:#07513d;text-overflow:ellipsis}
+.playoff-scoreboard-table .playoff-score-total{background:#d7b85c;color:#18283a;font-size:1.08em}
+.playoff-scoreboard-table tr:last-child td,.playoff-scoreboard-table tr:last-child th{border-bottom:0}
+.playoff-scoreboard-table th:last-child,.playoff-scoreboard-table td:last-child{border-right:0}
+@media(max-width:700px){.playoff-linescore{max-width:100%}.playoff-scoreboard-table{min-width:640px}}
+</style>
