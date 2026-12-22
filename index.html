@@ -2389,6 +2389,91 @@ function offline(){
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.querySelectorAll("section").forEach(x=>x.classList.add("hidden"));document.getElementById(b.dataset.tab).classList.remove("hidden");if(b.dataset.tab==="trade")renderTrade();if(b.dataset.tab==="encyclopedia")renderEncyclopedia();if(b.dataset.tab==="lineup"){renderLineup();renderBench();renderTeamMemberLineup();}}));
 load();offline();update();setInterval(tick,1000);setInterval(autoMatch,1000);window.addEventListener("beforeunload",()=>{if(!window.skipSaveOnUnload)save();});
 </script>
+
+<style>
+#tutorialLauncher{position:fixed;right:12px;bottom:14px;z-index:9998;border:1px solid #f4cf70;background:#182b43;color:#ffe18a;border-radius:999px;padding:12px 16px;font-weight:800;box-shadow:0 5px 20px #0008}
+#tutorialOverlay{display:none;position:fixed;inset:0;z-index:10000;background:#030914d9;align-items:center;justify-content:center;padding:16px}
+#tutorialOverlay.show{display:flex}
+#tutorialCard{width:min(100%,480px);max-height:85vh;overflow:auto;background:#14243a;color:#fff;border:1px solid #e8c76b;border-radius:18px;padding:20px;box-shadow:0 18px 60px #000b}
+#tutorialCard h2{margin:0 0 10px;color:#ffe18a;font-size:21px}
+#tutorialCard p{line-height:1.75;margin:8px 0 18px}
+#tutorialProgress{font-size:12px;color:#b9c9dc;margin-bottom:8px}
+.tutorialActions{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between}
+.tutorialActions button{min-height:44px;flex:1}
+#tutorialNext{background:#e5b94f;color:#182033;font-weight:800}
+@media(max-width:600px){#tutorialCard{padding:17px}#tutorialLauncher{bottom:10px;right:10px}}
+</style>
+
+<button id="tutorialLauncher" type="button" aria-label="チュートリアルを開く">❔ 遊び方</button>
+<div id="tutorialOverlay" role="dialog" aria-modal="true" aria-labelledby="tutorialTitle">
+ <div id="tutorialCard">
+  <div id="tutorialProgress"></div>
+  <h2 id="tutorialTitle">球団オーナーへようこそ！</h2>
+  <p id="tutorialText"></p>
+  <div class="tutorialActions">
+   <button id="tutorialSkip" type="button">あとで見る</button>
+   <button id="tutorialPrev" type="button">戻る</button>
+   <button id="tutorialNext" type="button">次へ</button>
+  </div>
+ </div>
+</div>
+<script>
+(function(){
+ const steps=[
+  {title:"⚾ 球団を作ろう",text:"まずは「球団」タブで球団名を決めよう。球団名は順位表や試合のスコアボードにも表示されるよ。"},
+  {title:"🎟️ 毎日のボーナス",text:"球団タブにあるデイリーボーナスを受け取ろう。資金を増やして、球団経営のスタートダッシュ！"},
+  {title:"🎁 ガチャで選手を獲得",text:"「ガチャ」タブから選手を集めよう。高レアリティの選手ほど強力な戦力になりやすいよ。"},
+  {title:"🏋️ 選手を育てよう",text:"「選手」タブでレベルアップや育成、覚醒を進めよう。重複した選手も育成に役立つよ。"},
+  {title:"📋 スタメンを編成",text:"「スタメン」タブで守備位置ごとに選手を配置しよう。適性を確認して、チームの力を引き出そう。"},
+  {title:"🏆 試合と球団強化",text:"準備ができたら試合やリーグに挑戦！収益で球場やアカデミーを強化し、最強球団を目指そう。"}
+ ];
+ let index=0;
+ const $=id=>document.getElementById(id);
+ function render(){
+  const s=steps[index]; $("tutorialTitle").textContent=s.title;$("tutorialText").textContent=s.text;
+  $("tutorialProgress").textContent=(index+1)+" / "+steps.length;
+  $("tutorialPrev").style.visibility=index===0?"hidden":"visible";
+  $("tutorialNext").textContent=index===steps.length-1?"完了！":"次へ";
+ }
+ function open(){index=0;render();$("tutorialOverlay").classList.add("show")}
+ function close(done){$("tutorialOverlay").classList.remove("show");if(done){try{localStorage.setItem("baseballIdleTutorialDone","1")}catch(e){}}}
+ $("tutorialLauncher").addEventListener("click",open);
+ $("tutorialNext").addEventListener("click",()=>{if(index<steps.length-1){index++;render()}else close(true)});
+ $("tutorialPrev").addEventListener("click",()=>{if(index>0){index--;render()}});
+ $("tutorialSkip").addEventListener("click",()=>close(true));
+ $("tutorialOverlay").addEventListener("click",e=>{if(e.target===$("tutorialOverlay"))close(false)});
+ try{if(!localStorage.getItem("baseballIdleTutorialDone"))open()}catch(e){open()}
+})();
+</script>
+
+
+<style>
+/* スマホのスコアボードを画面幅いっぱいに表示 */
+@media (max-width: 600px) {
+  .top { display:flex!important; flex-direction:column!important; align-items:stretch!important; gap:12px!important; }
+  .top > div { width:100%!important; min-width:0!important; max-width:100%!important; box-sizing:border-box!important; text-align:left!important; }
+  .scoreboard-top {
+    display:block!important;
+    width:100%!important;
+    max-width:100%!important;
+    min-width:0!important;
+    margin:10px 0 0!important;
+    padding:8px 6px!important;
+    box-sizing:border-box!important;
+  }
+  .scoreboard-scroll { display:block!important; width:100%!important; max-width:100%!important; overflow-x:auto!important; -webkit-overflow-scrolling:touch; }
+  .inning-board { width:100%!important; min-width:440px!important; table-layout:fixed!important; font-size:10px!important; }
+  .inning-board th,.inning-board td { padding:5px 2px!important; height:26px!important; white-space:nowrap!important; }
+  .inning-board tbody th { width:68px!important; min-width:68px!important; font-size:10px!important; }
+  .scoreboard-caption,.scoreboard-foot { font-size:12px!important; }
+  .sound-toggle { min-height:38px!important; padding:7px 12px!important; }
+}
+@media (max-width:380px) {
+  .inning-board { min-width:420px!important; font-size:9px!important; }
+  .inning-board tbody th { width:60px!important; min-width:60px!important; }
+}
+</style>
+
 </body>
 </html>
 
