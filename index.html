@@ -351,6 +351,37 @@ body[data-stadium-tier="4"]:before,body[data-stadium-tier="5"]:before,body[data-
 @media(max-width:600px){.gacha-machine{padding:18px 10px!important}.gacha-results{grid-template-columns:1fr!important;max-height:32vh}.gacha-stage button{min-width:110px}}
 
 </style>
+
+<style>
+/* Smartphone readability: compact gacha result screen */
+@media (max-width: 600px) {
+  .gacha-stage{padding:0!important;align-items:stretch!important;overflow:hidden!important}
+  .gacha-machine{width:100vw!important;height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;
+    padding:calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 10px)!important;
+    justify-content:flex-start!important;gap:5px!important;overflow-y:auto!important;overscroll-behavior:contain}
+  .gacha-lamps{margin:0 auto 3px!important;gap:5px!important}
+  .gacha-lamps i{width:8px!important;height:8px!important}
+  .gacha-kicker{font-size:10px!important;letter-spacing:.12em!important}
+  .gacha-title{font-size:clamp(21px,6vw,29px)!important;margin:2px 0!important;line-height:1.15}
+  .gacha-burst{font-size:19px!important;line-height:1.1}
+  .gacha-orb-wrap{width:76px!important;height:76px!important;margin:2px auto!important}
+  .gacha-orb{font-size:39px!important}
+  .gacha-sub{font-size:12px!important;min-height:0!important;line-height:1.35}
+  .gacha-stage button{min-width:0!important;min-height:40px;padding:8px 13px!important;font-size:13px!important}
+  .gacha-results{width:100%!important;max-height:none!important;overflow:visible!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;margin:7px 0 3px!important}
+  .gacha-result-card{min-width:0!important;padding:7px!important;border-radius:9px!important;overflow:hidden}
+  .gacha-result-card .name{font-size:12px!important;line-height:1.25;overflow-wrap:anywhere}
+  .gacha-result-card .detail{font-size:10px!important;line-height:1.25}
+  .gacha-result-card .gacha-portrait{width:38px!important;height:44px!important}
+}
+@media (max-width:380px) {
+  .gacha-results{gap:4px!important}
+  .gacha-result-card{padding:5px!important}
+  .gacha-result-card .name{font-size:11px!important}
+  .gacha-result-card .detail{font-size:9px!important}
+}
+</style>
 </head>
 <body>
 <div id="toast" class="toast" role="status"></div><div id="confirmRoot"></div>
